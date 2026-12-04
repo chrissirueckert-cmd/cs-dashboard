@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#15171a">
+<title>CS Turnier-Live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Sachlich wie eine Turnier-Übertragung: Ergebnis zuerst, keine Deko.
+   IDEA: Das Scoreboard einer Major-Übertragung, CT-Blau gegen T-Gold.
+   PICTURE: Großes Live-Scoreboard des gewählten Matches mit Karten und Killfeed.
+   COLOUR and TYPE: Sand (Dust-Staub) bzw. nachts Schiefer; CT #3d5f9e, T #c4821f, Live-Rot. Barlow Condensed + Barlow.
+   LAYOUT: Liste der Live-Matches links, Scoreboard rechts; mobil gestapelt. Turnierbaum als Vollbild-Ebene. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ece4d2,#15171a);--panel:light-dark(#f8f4ea,#1f2226);--ink:light-dark(#1b1d1f,#ece6d8);
+ --mute:light-dark(#6b6556,#9a9a94);--line:light-dark(#d3c6a8,#33373e);
+ --ct:light-dark(#3d5f9e,#7f9fdc);--t:light-dark(#b8761a,#e2a64a);--live:#d0342c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,5vw,44px);text-wrap:balance}h2{font-size:24px}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--panel);border-radius:8px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,.card:focus-visible{outline:3px solid var(--ct);outline-offset:2px}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between;padding:20px max(4vw,14px) 12px}
+.sub{color:var(--mute);font-size:14px;margin-top:6px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--live);margin-right:6px;vertical-align:1px}
+.demo .dot{background:var(--t)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;padding:0 max(4vw,14px) 24px;max-width:1300px;margin:0 auto}
+.list{display:flex;flex-direction:column;gap:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;width:100%;min-height:auto;display:block}
+.card[aria-current=true]{border-color:var(--ink);box-shadow:inset 4px 0 0 var(--live)}
+.card .ev{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:600}
+.row .num{font-size:22px;font-variant-numeric:tabular-nums}
+.board{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.bhead{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.bhead .ev{color:var(--mute);font-size:14px}
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:22px 16px}
+.team{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-weight:600}
+.badge{width:64px;height:64px;border-radius:12px;display:grid;place-items:center;color:#fff;font:700 22px "Barlow Condensed",sans-serif;overflow:hidden}
+.badge img{width:100%;height:100%;object-fit:contain;background:#fff}
+.a .badge{background:var(--ct)}.b .badge{background:var(--t)}
+.big{font-size:clamp(56px,10vw,96px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.big .sep{color:var(--mute);margin:0 .15em}
+.bo{color:var(--mute);font-size:14px;text-align:center}
+.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:1px;background:var(--line);border-block:1px solid var(--line)}
+.map{background:var(--panel);padding:10px 14px}.map .num{font-size:22px}.map small{color:var(--mute);display:block;font-size:13px}
+.map.on{box-shadow:inset 0 3px 0 var(--live)}
+.lower{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:0}
+.kf{padding:12px 16px;border-right:1px solid var(--line)}.kf ol{list-style:none;margin:8px 0 0;padding:0;max-height:300px;overflow:auto}
+.kf li{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--line);font-size:15px;flex-wrap:wrap}
+.kf .w{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 6px;white-space:nowrap}
+.kf .hs{color:var(--live);font-weight:700;font-size:13px}
+.ct{color:var(--ct);font-weight:600}.tt{color:var(--t);font-weight:600}
+.info{padding:12px 16px;font-size:15px}.info a{color:var(--ct)}
+.note{color:var(--mute);font-size:14px}
+.live-pill{background:var(--live);color:#fff;border-radius:4px;padding:1px 8px;font-size:13px;font-weight:700}
+.up{padding:0 max(4vw,14px) 32px;max-width:1300px;margin:0 auto}
+.up table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-top:10px}
+.up td,.up th{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}.up th{font-size:13px;color:var(--mute);font-weight:600}
+.up td.t{white-space:nowrap;font-variant-numeric:tabular-nums}
+.empty{padding:24px;text-align:center;color:var(--mute);background:var(--panel);border:1px dashed var(--line);border-radius:10px}
+.layer{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;flex-direction:column}
+.layer.open{display:flex}
+.lhead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px max(4vw,14px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tree{flex:1;overflow:auto;padding:16px max(4vw,14px) 32px}
+.sect{margin-bottom:24px}.sect h3{font-size:20px;margin-bottom:8px}
+.cols{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.col{flex:0 0 220px;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:space-around;gap:12px}
+.col h4{margin:0;font:600 13px Barlow,sans-serif;color:var(--mute)}
+.bm{background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:14px}
+.bm.on{border-color:var(--live);box-shadow:0 0 0 1px var(--live)}
+.bm div{display:flex;justify-content:space-between;padding:5px 10px;gap:8px}.bm div+div{border-top:1px solid var(--line)}
+.bm .win{font-weight:700}.bm .lo{color:var(--mute)}
+.bm small{display:block;padding:2px 10px 5px;color:var(--mute);font-size:12px}
+.set{max-width:560px;padding:16px max(4vw,14px);overflow:auto}
+.set label{display:block;font-weight:600;margin:14px 0 4px}.set input,.set select{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.set p{font-size:14px;color:var(--mute);margin:4px 0}
+.err{color:var(--live);font-size:14px}
+footer{padding:0 max(4vw,14px) 40px;max-width:1300px;margin:0 auto;font-size:14px;color:var(--mute)}
+footer a{color:inherit}
+.streams{max-width:1300px;margin:0 auto 16px;padding:0 max(4vw,14px)}
+.stool{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:var(--panel)}.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.stool select,.stool input{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:36px;padding:0 12px;border-radius:18px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ct);color:#fff;border-color:var(--ct)}
+.addf{display:flex;gap:6px;flex:1 1 260px;max-width:420px}.addf input{flex:1}
+.players{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.players.one{grid-template-columns:minmax(0,1fr)}
+.pl{background:#000;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.pl .vid{position:relative;aspect-ratio:16/9}.pl iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.pl .cap{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 10px;background:var(--panel);font-size:14px}
+.pl .cap a{color:var(--ct)}.pl .cap button{min-height:32px;padding:0 10px;font-size:13px}
+.pl .nov{position:absolute;inset:0;display:grid;place-items:center;color:#ddd;padding:16px;text-align:center;font-size:15px}
+.pl .nov a{color:#9fc0ff}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}.list{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory}.list .card{flex:0 0 78%;scroll-snap-align:start}.lower{grid-template-columns:minmax(0,1fr)}.kf{border-right:0;border-bottom:1px solid var(--line)}}
+@media(max-width:600px){.badge{width:48px;height:48px;font-size:17px}.score{padding:16px 8px}.up table{font-size:13px}.up .hide{display:none}}
+@media(prefers-reduced-motion:no-preference){.kf li.new{animation:in .5s ease-out}@keyframes in{from{background:color-mix(in srgb,var(--t) 30%,transparent)}}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="title">CS Turnier-Live</h1>
+    <div class="sub" id="status"><span class="dot"></span>Lade …</div>
+  </div>
+  <div class="acts">
+    <button class="pri" id="btnTree">Turnierbaum</button>
+    <button id="btnRefresh">Aktualisieren</button>
+    <button id="btnSet">Einstellungen</button>
+  </div>
+</header>
+
+<section class="streams" aria-label="Streams">
+  <div class="stool">
+    <div class="seg" role="group" aria-label="Stream-Ansicht">
+      <button data-sm="off">Kein Stream</button><button data-sm="single">Einzeln</button><button data-sm="multi">Nebeneinander</button>
+    </div>
+    <select id="sLang" aria-label="Stream auswählen" hidden></select>
+    <div class="chips" id="sChips" hidden></div>
+    <form class="addf" id="sAdd" hidden><input id="sUrl" placeholder="Twitch-Kanal oder Link" aria-label="Eigenen Stream hinzufügen" autocomplete="off"><button type="submit">Hinzufügen</button></form>
+  </div>
+  <p class="note" id="sNote" hidden></p>
+  <div class="players" id="players"></div>
+</section>
+
+<main>
+  <nav class="list" id="list" aria-label="Laufende Matches"></nav>
+  <section id="board" aria-live="polite"></section>
+</main>
+
+<section class="up">
+  <h2>Als Nächstes</h2>
+  <div id="upcoming"></div>
+</section>
+
+<footer>
+  Datenquelle: <a href="https://developers.pandascore.co/docs/introduction" target="_blank" rel="noopener">PandaScore API</a>. Ohne API-Token läuft die Seite mit simulierten Demo-Daten (fiktive Teams und Spieler).
+</footer>
+
+<div class="layer" id="treeLayer" role="dialog" aria-modal="true" aria-labelledby="treeTitle">
+  <div class="lhead"><h2 id="treeTitle">Turnierbaum</h2><button id="treeClose">Schließen</button></div>
+  <div class="tree" id="tree"></div>
+</div>
+
+<div class="layer" id="setLayer" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="lhead"><h2 id="setTitle">Einstellungen</h2><button id="setClose">Schließen</button></div>
+  <form class="set" id="setForm">
+    <label for="fToken">PandaScore API-Token</label>
+    <input id="fToken" type="password" autocomplete="off" placeholder="leer lassen bei Proxy">
+    <p>Kostenlos unter pandascore.co erhältlich. Wird nur in diesem Browser gespeichert (localStorage).</p>
+    <label for="fBase">API-Adresse</label>
+    <input id="fBase" type="url" placeholder="https://api.pandascore.co">
+    <p>Standard: https://api.pandascore.co. Mit eigenem Proxy (z. B. Cloudflare Worker aus worker.js) hier dessen URL eintragen; das Token liegt dann im Proxy.</p>
+    <label for="fTier">Turniere</label>
+    <select id="fTier">
+      <option value="sa">Große Turniere (Tier S und A, z. B. Majors)</option>
+      <option value="sab">Tier S bis B</option>
+      <option value="all">Alle</option>
+    </select>
+    <label for="fInt">Aktualisierung</label>
+    <select id="fInt"><option value="15">alle 15 s</option><option value="30">alle 30 s</option><option value="60">alle 60 s</option></select>
+    <p class="err" id="setErr"></p>
+    <div class="acts" style="margin-top:16px"><button class="pri" type="submit">Speichern und laden</button><button type="button" id="setDemo">Demo-Modus</button></div>
+  </form>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEF = {token:'', base:'https://api.pandascore.co', tier:'sa', int:'30', demo:false, smode:'off', extra:[], lang:''};
+let cfg = {...DEF};
+try { cfg = {...DEF, ...JSON.parse(localStorage.getItem('csdash') || '{}')}; } catch {}
+const save = () => { try { localStorage.setItem('csdash', JSON.stringify(cfg)); } catch {} };
+
+const S = {mode:'demo', matches:[], upcoming:[], sel:null, kills:{}, err:'', updated:null, timer:null, ws:null, wsFor:null, multiOff:new Set(), pKey:'', cKey:'', lKey:''};
+
+/* ---------- API ---------- */
+async function api(path){
+  const base = (cfg.base || DEF.base).replace(/\/$/, '');
+  // Token als URL-Parameter statt Header: so bleibt es eine "einfache" CORS-Anfrage ohne Preflight,
+  // was den Direktabruf aus einer lokal geöffneten Datei (file://) am ehesten ermöglicht.
+  const url = base + path + (cfg.token ? (path.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(cfg.token) : '');
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('HTTP ' + r.status + (r.status === 401 ? ' – Token ungültig' : r.status === 403 ? ' – Endpunkt nicht im Abo enthalten' : ''));
+  return r.json();
+}
+const tierOk = t => cfg.tier === 'all' || !t || (cfg.tier === 'sa' ? 'sa' : 'sab').includes(String(t).toLowerCase());
+function norm(m){
+  const op = (m.opponents || []).map(o => o.opponent || {});
+  while (op.length < 2) op.push({name:'TBD'});
+  const sc = op.map(o => (m.results || []).find(r => r.team_id === o.id)?.score ?? 0);
+  const games = (m.games || []).slice().sort((a,b) => a.position - b.position).map(g => ({
+    pos:g.position, status:g.status, win:g.winner?.id ?? null, map:g.map?.name || '', r:null}));
+  const streams = (m.streams_list || []).filter(x => x.raw_url || x.embed_url).map(x => ({url:x.raw_url || x.embed_url, embed:x.embed_url || '', lang:x.language || '', main:!!x.main, off:!!x.official}))
+    .sort((a,b) => b.main - a.main || b.off - a.off);
+  return {id:m.id, name:m.name, status:m.status, bo:m.number_of_games || games.length,
+    league:m.league?.name || '', event:m.serie?.full_name || m.serie?.name || '', stage:m.tournament?.name || '',
+    tid:m.tournament?.id ?? m.tournament_id, tier:m.tournament?.tier,
+    teams:op.map(o => ({id:o.id, name:o.name || 'TBD', acr:o.acronym || (o.name || '?').slice(0,3).toUpperCase(), img:o.image_url || ''})),
+    score:sc, games, begin:m.begin_at || m.scheduled_at, streams, stream:streams[0]?.url || '', prev:(m.previous_matches || []).map(p => p.match_id)};
+}
+async function loadLive(){
+  const [run, up] = await Promise.all([
+    api('/csgo/matches/running?per_page=50'),
+    api('/csgo/matches/upcoming?per_page=40&sort=begin_at')]);
+  S.matches = run.map(norm).filter(m => tierOk(m.tier));
+  S.upcoming = up.map(norm).filter(m => tierOk(m.tier)).slice(0, 12);
+}
+
+/* ---------- Demo (fiktive Daten, simuliert) ---------- */
+const DT = [['Nordlicht','NRL'],['Iron Wolves','IRW'],['Kraken Esports','KRK'],['Polar Five','PL5'],['Red Mesa','RMS'],['Ghost Signal','GHS'],['Vanta','VNT'],['Sandstorm','SND']]
+  .map((t,i) => ({id:100+i, name:t[0], acr:t[1], img:'', players:['ace','mirko','juno','bless','zed','kowa','ravn','teo','lynx','omar','fenn','skad','dove','brix','nils','vex'].slice((i%3)*5,(i%3)*5+5).map(p => p + (i+1))}));
+const MAPS = ['Mirage','Inferno','Nuke','Ancient','Anubis','Dust2','Train'];
+const WPN = ['AK-47','M4A1-S','M4A4','AWP','Desert Eagle','USP-S','Glock-18','Galil AR','FAMAS','MP9','HE-Granate'];
+let demo = null;
+function mkDemo(){
+  const T = DT, bm = [];
+  const mk = (id, a, b, name, status, sc, games, prev=[]) => ({id, name, status, bo:3, league:'Demo League', event:'Demo Major 2026', stage:'Playoffs', tid:1, tier:'s',
+    teams:[a ? {...a} : {name:'TBD', acr:'TBD'}, b ? {...b} : {name:'TBD', acr:'TBD'}], score:sc, games, begin:null, streams:[], stream:'', prev});
+  const g = (pos, map, status, win, r) => ({pos, map, status, win, r});
+  bm.push(mk(1, T[0], T[7], 'Viertelfinale 1', 'finished', [2,0], [g(1,'Mirage','finished',100,[13,8]), g(2,'Nuke','finished',100,[13,11])]));
+  bm.push(mk(2, T[3], T[4], 'Viertelfinale 2', 'finished', [1,2], [g(1,'Inferno','finished',103,[13,10]), g(2,'Ancient','finished',104,[9,13]), g(3,'Anubis','finished',104,[11,13])]));
+  bm.push(mk(3, T[1], T[6], 'Viertelfinale 3', 'running', [1,0], [g(1,'Ancient','finished',101,[13,9]), g(2,'Inferno','running',null,[7,6]), g(3,'Nuke','not_started',null,null)]));
+  bm.push(mk(4, T[2], T[5], 'Viertelfinale 4', 'running', [0,0], [g(1,'Dust2','running',null,[4,8]), g(2,'Mirage','not_started',null,null), g(3,'Train','not_started',null,null)]));
+  bm.push(mk(5, T[0], T[4], 'Halbfinale 1', 'not_started', [0,0], [], [1,2]));
+  bm.push(mk(6, null, null, 'Halbfinale 2', 'not_started', [0,0], [], [3,4]));
+  bm.push(mk(7, null, null, 'Großes Finale', 'not_started', [0,0], [], [5,6]));
+  return {bm, teams:T};
+}
+function demoTick(){
+  for (const m of demo.bm.filter(x => x.status === 'running')){
+    const g = m.games.find(x => x.status === 'running'); if (!g) continue;
+    const [A, B] = m.teams.map(t => DT.find(d => d.id === t.id));
+    const k = S.kills[m.id] ||= [];
+    const aKills = Math.random() < .5, killer = (aKills ? A : B).players[Math.random()*5|0], victim = (aKills ? B : A).players[Math.random()*5|0];
+    const half = (g.r[0] + g.r[1]) < 12, aCT = half;
+    k.unshift({killer, victim, kSide:(aKills === aCT) ? 'ct' : 't', w:WPN[Math.random()*WPN.length|0], hs:Math.random() < .45, t:Date.now(), id:Math.random()});
+    k.length = Math.min(k.length, 40);
+    if (Math.random() < .22){
+      g.r[Math.random() < .5 ? 0 : 1]++;
+      const w = g.r.findIndex(x => x >= 13);
+      if (w >= 0 && Math.abs(g.r[0] - g.r[1]) >= 2){
+        g.status = 'finished'; g.win = m.teams[w].id; m.score[w]++;
+        const nx = m.games.find(x => x.status === 'not_started');
+        if (m.score[w] >= 2 || !nx){ m.status = 'finished'; propagate(m, w); }
+        else { nx.status = 'running'; nx.r = [0,0]; }
+      }
+    }
+  }
+}
+function propagate(m, w){
+  const nx = demo.bm.find(x => x.prev.includes(m.id)); if (!nx) return;
+  nx.teams[nx.prev.indexOf(m.id)] = {...m.teams[w]};
+  if (nx.teams.every(t => t.id)){ nx.status = 'running'; nx.games = [{pos:1, map:MAPS[Math.random()*7|0], status:'running', win:null, r:[0,0]}, {pos:2, map:MAPS[Math.random()*7|0], status:'not_started', r:null}, {pos:3, map:MAPS[Math.random()*7|0], status:'not_started', r:null}]; }
+}
+function loadDemo(){
+  demo ||= mkDemo();
+  S.matches = demo.bm.filter(m => m.status === 'running');
+  S.upcoming = demo.bm.filter(m => m.status === 'not_started').map((m,i) => ({...m, begin:new Date(Date.now() + (i+1)*5400e3).toISOString()}));
+}
+
+/* ---------- Killfeed (PandaScore Live-WebSocket, nur mit Live-Abo) ---------- */
+async function connectFeed(m){
+  if (S.mode !== 'live' || !cfg.token || S.wsFor === m.id) return;
+  try { S.ws?.close(); } catch {}
+  S.ws = null; S.wsFor = m.id;
+  try {
+    const lives = await api('/lives');
+    const l = lives.find(x => (x.match?.id ?? x.event?.game?.match_id) === m.id) || lives.find(x => x.event?.game && m.games.length && x.event.game.match_id === m.id);
+    const ep = l && (l.endpoints || []).find(e => e.type === 'events');
+    if (!ep) { S.kills[m.id] = null; render(); return; }
+    const ws = new WebSocket(ep.url + (ep.url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(cfg.token));
+    S.ws = ws; S.kills[m.id] = [];
+    ws.onmessage = e => {
+      let d; try { d = JSON.parse(e.data); } catch { return; }
+      const ev = d.payload ? d : d.event || d;
+      if (ev.type !== 'kill' || !ev.payload) return;
+      const p = ev.payload;
+      (S.kills[m.id] ||= []).unshift({killer:p.killer?.name || '?', victim:(p.killed || p.victim)?.name || '?',
+        kSide:String(p.killer?.side || '').toLowerCase().startsWith('c') ? 'ct' : 't', w:p.weapon?.name || '', hs:!!p.headshot, t:Date.now(), id:Math.random()});
+      S.kills[m.id].length = Math.min(S.kills[m.id].length, 40);
+      if (S.sel === m.id) renderBoard();
+    };
+    ws.onerror = () => { S.kills[m.id] = null; renderBoard(); };
+  } catch { S.kills[m.id] = null; render(); }
+}
+
+/* ---------- Rendering ---------- */
+const badge = t => `<span class="badge">${t.img && S.mode === 'live' ? `<img src="${esc(t.img)}" alt="" onerror="this.replaceWith(document.createTextNode('${esc(t.acr)}'))">` : esc(t.acr)}</span>`;
+const fmtT = iso => iso ? new Date(iso).toLocaleString('de-DE', {weekday:'short', hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit'}) : '–';
+function curMap(m){ return m.games.find(g => g.status === 'running'); }
+
+function renderList(){
+  if (!S.matches.length){ $('list').innerHTML = `<div class="empty">Gerade läuft kein Match${cfg.tier === 'all' ? '' : ' in großen Turnieren'}.</div>`; return; }
+  $('list').innerHTML = S.matches.map(m => {
+    const g = curMap(m);
+    return `<button class="card" data-id="${esc(m.id)}" aria-current="${m.id === S.sel}">
+      <div class="ev">${esc(m.event || m.league)} · ${esc(m.name)}</div>
+      ${m.teams.map((t,i) => `<div class="row"><span>${esc(t.name)}</span><span class="num">${esc(m.score[i])}${g?.r ? ` <small class="note">(${esc(g.r[i])})</small>` : ''}</span></div>`).join('')}
+      <div class="ev">${g ? `<span class="live-pill">LIVE</span> Karte ${esc(g.pos)}${g.map ? ' · ' + esc(g.map) : ''}` : 'Bo' + esc(m.bo)}</div></button>`;
+  }).join('');
+}
+function renderBoard(){
+  const m = S.matches.find(x => x.id === S.sel);
+  if (!m){ $('board').innerHTML = `<div class="empty">Wähle links ein Match aus.</div>`; return; }
+  const g = curMap(m), k = S.kills[m.id];
+  const maps = Array.from({length:Math.max(m.bo, m.games.length)}, (_, i) => m.games[i] || {pos:i+1, status:'not_started'});
+  $('board').innerHTML = `<article class="board">
+    <div class="bhead"><div><strong>${esc(m.event || m.league)}</strong><div class="ev">${esc(m.stage)} · ${esc(m.name)}</div></div>
+      <span class="live-pill">LIVE</span></div>
+    <div class="score">
+      <div class="team a">${badge(m.teams[0])}<span>${esc(m.teams[0].name)}</span></div>
+      <div><div class="big num">${esc(m.score[0])}<span class="sep">:</span>${esc(m.score[1])}</div><div class="bo">Karten · Best of ${esc(m.bo)}</div></div>
+      <div class="team b">${badge(m.teams[1])}<span>${esc(m.teams[1].name)}</span></div>
+    </div>
+    <div class="maps">${maps.map(x => {
+      const wn = x.win == null ? '' : m.teams.find(t => t.id === x.win)?.acr || '';
+      return `<div class="map ${x.status === 'running' ? 'on' : ''}"><small>Karte ${esc(x.pos)}${x.map ? ' · ' + esc(x.map) : ''}</small>
+        <span class="num">${x.r ? esc(x.r[0]) + ' : ' + esc(x.r[1]) : x.status === 'running' ? 'läuft' : x.status === 'finished' ? 'Sieg ' + esc(wn) : '–'}</span></div>`;
+    }).join('')}</div>
+    <div class="lower">
+      <div class="kf"><h3 style="font-size:20px">Killfeed${g?.map ? ' · ' + esc(g.map) : ''}</h3>
+        ${k === null ? `<p class="note">Für dieses Match ist kein Live-Ereignis-Feed verfügbar. PandaScore liefert Kill-Ereignisse nur mit einem Live-Abo; Spielstand und Karten oben kommen weiterhin aus der REST-API.</p>`
+        : !k?.length ? `<p class="note">Warte auf Ereignisse …</p>`
+        : `<ol>${k.map((e,i) => `<li class="${i === 0 ? 'new' : ''}"><span class="${e.kSide === 'ct' ? 'ct' : 'tt'}">${esc(e.killer)}</span>
+            <span class="w">${esc(e.w)}</span>${e.hs ? '<span class="hs">HS</span>' : ''}<span class="${e.kSide === 'ct' ? 'tt' : 'ct'}">${esc(e.victim)}</span></li>`).join('')}</ol>`}
+      </div>
+      <div class="info">
+        <p><strong>Phase:</strong> ${esc(m.stage || '–')}</p>
+        <p><strong>Liga:</strong> ${esc(m.league || '–')}</p>
+        ${m.stream ? `<p><a href="${esc(m.stream)}" target="_blank" rel="noopener">Stream extern öffnen</a></p>` : ''}
+        <button class="pri" data-tree="${esc(m.tid)}">Turnierbaum anzeigen</button>
+        ${S.mode === 'demo' ? '<p class="note">Demo: fiktive Teams und Spieler, Ereignisse simuliert.</p>' : ''}
+      </div>
+    </div></article>`;
+}
+function renderUp(){
+  if (!S.upcoming.length){ $('upcoming').innerHTML = `<div class="empty">Keine anstehenden Matches gefunden.</div>`; return; }
+  $('upcoming').innerHTML = `<table><thead><tr><th>Beginn</th><th>Match</th><th class="hide">Turnier</th></tr></thead><tbody>${
+    S.upcoming.map(m => `<tr><td class="t">${esc(fmtT(m.begin))}</td><td>${esc(m.teams[0].name)} – ${esc(m.teams[1].name)}</td><td class="hide">${esc(m.event || m.league)} · ${esc(m.name)}</td></tr>`).join('')}</tbody></table>`;
+}
+function renderStatus(){
+  document.body.classList.toggle('demo', S.mode === 'demo');
+  const t = S.updated ? S.updated.toLocaleTimeString('de-DE') : '–';
+  $('status').innerHTML = `<span class="dot"></span>${S.mode === 'live' ? 'Live-Daten von PandaScore' : 'Demo-Modus (simulierte Daten)'} · ${S.matches.length} laufend · Stand ${esc(t)}${S.err ? ` · <span class="err">${esc(S.err)}</span>` : ''}${S.mode === 'demo' ? ' · <a href="#" id="goSet" style="color:var(--ct);font-weight:600">Live-Daten einschalten</a>' : ''}`;
+  $('goSet')?.addEventListener('click', e => { e.preventDefault(); $('btnSet').click(); });
+}
+/* ---------- Streams ---------- */
+const HOST = location.hostname;
+function embedOf(url, muted){
+  let u; try { u = new URL(url); } catch { return {src:'', why:'Ungültiger Link'}; }
+  const h = u.hostname.replace(/^www\.|^m\./, '');
+  if (h === 'player.twitch.tv' || h === 'twitch.tv'){
+    const ch = u.searchParams.get('channel') || u.pathname.split('/').filter(Boolean)[0];
+    if (!ch) return {src:'', why:'Kein Twitch-Kanal erkannt'};
+    if (!HOST) return {src:'', why:'Twitch erlaubt die Einbettung nur auf einer Webseite mit Adresse, nicht in einer lokal geöffneten Datei.'};
+    return {src:`https://player.twitch.tv/?channel=${encodeURIComponent(ch)}&parent=${encodeURIComponent(HOST)}&muted=${muted}`, name:'twitch.tv/' + ch};
+  }
+  if (h === 'youtube.com' || h === 'youtu.be' || h === 'youtube-nocookie.com'){
+    const p = u.pathname.split('/').filter(Boolean);
+    let id = h === 'youtu.be' ? p[0] : u.searchParams.get('v') || (['embed','live'].includes(p[0]) && p[1] !== 'live_stream' ? p[1] : '');
+    const mu = muted ? '&mute=1' : '';
+    if (id) return {src:`https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1${mu}`, name:'YouTube'};
+    const cid = p[0] === 'channel' ? p[1] : u.searchParams.get('channel');
+    if (cid) return {src:`https://www.youtube.com/embed/live_stream?channel=${encodeURIComponent(cid)}&autoplay=1${mu}`, name:'YouTube'};
+    return {src:'', why:'YouTube-Kanal per @Name lässt sich nicht einbetten; bitte Video- oder Kanal-ID-Link verwenden.'};
+  }
+  if (h === 'kick.com' || h === 'player.kick.com'){
+    const ch = u.pathname.split('/').filter(Boolean)[0];
+    if (ch) return {src:`https://player.kick.com/${encodeURIComponent(ch)}?muted=${muted}`, name:'kick.com/' + ch};
+  }
+  return {src:'', why:'Diese Plattform lässt sich nicht einbetten.'};
+}
+function streamList(){
+  if (cfg.smode === 'single'){
+    const m = S.matches.find(x => x.id === S.sel);
+    const opts = (m?.streams || []).map(x => ({...x, title:`${m.teams[0].acr} – ${m.teams[1].acr}`}))
+      .concat(cfg.extra.map(u => ({url:u, lang:'', title:'Eigener Stream', extra:true})));
+    const pick = opts.find(o => o.url === cfg.lang) || opts.find(o => !o.extra) || opts[0];
+    return {opts, items:pick ? [pick] : []};
+  }
+  const items = S.matches.filter(m => m.streams.length && !S.multiOff.has(m.id))
+    .map(m => ({...m.streams[0], title:`${m.teams[0].acr} – ${m.teams[1].acr}`}))
+    .concat(cfg.extra.map(u => ({url:u, lang:'', title:'Eigener Stream', extra:true})));
+  const seen = new Set();
+  return {items:items.filter(i => !seen.has(i.url) && seen.add(i.url)).slice(0, 6)};
+}
+function renderStreams(){
+  document.querySelectorAll('[data-sm]').forEach(b => b.setAttribute('aria-pressed', b.dataset.sm === cfg.smode));
+  const on = cfg.smode !== 'off';
+  $('sAdd').hidden = !on; $('sLang').hidden = cfg.smode !== 'single'; $('sChips').hidden = cfg.smode !== 'multi';
+  const {opts, items} = on ? streamList() : {items:[]};
+  if (cfg.smode === 'single'){
+    const lk = JSON.stringify(opts.map(o => o.url)) + cfg.lang;
+    if (lk !== S.lKey){ S.lKey = lk;
+      $('sLang').innerHTML = opts.map(o => `<option value="${esc(o.url)}" ${items[0]?.url === o.url ? 'selected' : ''}>${esc(o.title)}${o.lang ? ' · ' + esc(o.lang.toUpperCase()) : ''}${o.main ? ' · Haupt' : ''}</option>`).join('');
+      $('sLang').hidden = opts.length < 2; }
+  }
+  if (cfg.smode === 'multi'){
+    const ck = S.matches.map(m => m.id + ':' + m.streams.length + ':' + S.multiOff.has(m.id)).join();
+    if (ck !== S.cKey){ S.cKey = ck;
+      $('sChips').innerHTML = S.matches.filter(m => m.streams.length).map(m => `<button class="chip" data-mid="${esc(m.id)}" aria-pressed="${!S.multiOff.has(m.id)}">${esc(m.teams[0].acr)} – ${esc(m.teams[1].acr)}</button>`).join(''); }
+  }
+  const note = !on ? '' : S.mode === 'demo' && !cfg.extra.length ? 'Im Demo-Modus gibt es keine Turnier-Streams. Füge oben einen Twitch-Kanal oder YouTube-Link hinzu, oder schalte Live-Daten ein.'
+    : !items.length ? 'Für die laufenden Matches meldet die API keine Streams. Du kannst oben einen eigenen hinzufügen.'
+    : cfg.smode === 'multi' ? 'Nebeneinander starten alle Streams stumm; Ton im jeweiligen Player einschalten.' : '';
+  $('sNote').hidden = !note; $('sNote').textContent = note;
+  const muted = cfg.smode === 'multi';
+  const key = cfg.smode + '|' + items.map(i => i.url).join('|');
+  if (key === S.pKey) return; S.pKey = key;
+  $('players').className = 'players' + (cfg.smode === 'single' ? ' one' : '');
+  $('players').innerHTML = items.map(i => { const e = embedOf(i.url, muted);
+    return `<div class="pl"><div class="vid">${e.src ? `<iframe src="${esc(e.src)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen title="${esc(i.title)}"></iframe>`
+      : `<div class="nov"><div>${esc(e.why)}<br><a href="${esc(i.url)}" target="_blank" rel="noopener">Stream extern öffnen</a></div></div>`}</div>
+      <div class="cap"><span>${esc(i.title)}${i.lang ? ' · ' + esc(i.lang.toUpperCase()) : ''}</span><span><a href="${esc(i.url)}" target="_blank" rel="noopener">Extern</a>
+      ${i.extra ? ` <button data-rm="${esc(i.url)}">Entfernen</button>` : ''}</span></div></div>`; }).join('');
+}
+
+function render(){
+  if (!S.matches.some(m => m.id === S.sel)) S.sel = S.matches[0]?.id ?? null;
+  renderStatus(); renderList(); renderBoard(); renderUp(); renderStreams();
+  const m = S.matches.find(x => x.id === S.sel); if (m) connectFeed(m);
+}
+
+/* ---------- Turnierbaum ---------- */
+async function openTree(tid){
+  tid ??= S.matches.find(x => x.id === S.sel)?.tid ?? S.upcoming[0]?.tid;
+  $('treeLayer').classList.add('open'); $('treeClose').focus();
+  if (tid == null){ $('tree').innerHTML = `<div class="empty">Kein Turnier ausgewählt.</div>`; return; }
+  $('tree').innerHTML = `<p class="note">Lade Turnierbaum …</p>`;
+  let list;
+  try { list = S.mode === 'demo' ? demo.bm : (await api(`/tournaments/${encodeURIComponent(tid)}/brackets?per_page=100`)).map(norm); }
+  catch (e){ $('tree').innerHTML = `<div class="empty">Turnierbaum nicht verfügbar: ${esc(e.message)}</div>`; return; }
+  if (!list.length){ $('tree').innerHTML = `<div class="empty">Dieses Turnier hat keinen K.-o.-Baum (z. B. Schweizer System oder Gruppenphase).</div>`; return; }
+  $('treeTitle').textContent = 'Turnierbaum · ' + (list[0].event || list[0].league || '') + ' ' + (list[0].stage || '');
+  const by = new Map(list.map(m => [m.id, m])), memo = new Map();
+  const depth = m => { if (memo.has(m.id)) return memo.get(m.id); memo.set(m.id, 0);
+    const d = m.prev.filter(p => by.has(p)).reduce((a, p) => Math.max(a, depth(by.get(p)) + 1), 0); memo.set(m.id, d); return d; };
+  const groups = [['Upper Bracket / Hauptrunde', list.filter(m => !/lower/i.test(m.name))], ['Lower Bracket', list.filter(m => /lower/i.test(m.name))]].filter(g => g[1].length);
+  $('tree').innerHTML = groups.map(([label, ms]) => {
+    const cols = []; ms.forEach(m => (cols[depth(m)] ||= []).push(m));
+    const filled = cols.filter(Boolean);
+    return `<div class="sect">${groups.length > 1 ? `<h3>${esc(label)}</h3>` : ''}<div class="cols">${filled.map((c, i) =>
+      `<div class="col"><h4>${i === filled.length - 1 && label.startsWith('Upper') ? 'Finale' : 'Runde ' + (i + 1)}</h4>${c.map(bmCard).join('')}</div>`).join('')}</div></div>`;
+  }).join('');
+}
+function bmCard(m){
+  const done = m.status === 'finished', w = done ? (m.score[0] > m.score[1] ? 0 : 1) : -1;
+  return `<div class="bm ${m.status === 'running' ? 'on' : ''}">${m.teams.map((t, i) =>
+    `<div class="${w === i ? 'win' : w >= 0 ? 'lo' : ''}"><span>${esc(t.name)}</span><span class="num">${m.status === 'not_started' ? '' : esc(m.score[i])}</span></div>`).join('')}
+    <small>${esc(m.name)}${m.status === 'running' ? ' · LIVE' : m.begin && !done ? ' · ' + esc(fmtT(m.begin)) : ''}</small></div>`;
+}
+
+/* ---------- Ablauf ---------- */
+async function refresh(){
+  const wantLive = !cfg.demo && (cfg.token || (cfg.base && cfg.base !== DEF.base));
+  S.err = '';
+  if (wantLive){
+    try { await loadLive(); S.mode = 'live'; }
+    catch (e){ S.err = 'Live-Abruf fehlgeschlagen (' + e.message + '), zeige Demo'; S.mode = 'demo'; loadDemo(); }
+  } else { S.mode = 'demo'; loadDemo(); }
+  S.updated = new Date(); render();
+}
+function schedule(){
+  clearInterval(S.timer);
+  let last = Date.now();
+  S.timer = setInterval(() => {
+    const wantLive = !cfg.demo && (cfg.token || (cfg.base && cfg.base !== DEF.base));
+    if (wantLive && Date.now() - last >= Number(cfg.int) * 1000){ last = Date.now(); refresh(); return; }
+    if (S.mode === 'demo'){ demoTick(); loadDemo(); render(); }
+  }, 2500);
+}
+
+$('list').addEventListener('click', e => { const c = e.target.closest('.card'); if (!c) return;
+  S.sel = S.matches.find(m => String(m.id) === c.dataset.id)?.id ?? null; render(); });
+$('board').addEventListener('click', e => { const b = e.target.closest('[data-tree]'); if (b) openTree(b.dataset.tree === '' ? null : b.dataset.tree); });
+$('btnTree').addEventListener('click', () => openTree());
+$('btnRefresh').addEventListener('click', async () => { await refresh(); schedule(); });
+$('treeClose').addEventListener('click', () => $('treeLayer').classList.remove('open'));
+$('btnSet').addEventListener('click', () => {
+  $('fToken').value = cfg.token; $('fBase').value = cfg.base; $('fTier').value = cfg.tier; $('fInt').value = cfg.int; $('setErr').textContent = '';
+  $('setLayer').classList.add('open'); $('fToken').focus(); });
+$('setClose').addEventListener('click', () => $('setLayer').classList.remove('open'));
+$('setDemo').addEventListener('click', async () => { cfg.demo = true; save(); $('setLayer').classList.remove('open'); await refresh(); schedule(); });
+$('setForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  cfg = {...cfg, token:$('fToken').value.trim(), base:$('fBase').value.trim() || DEF.base, tier:$('fTier').value, int:$('fInt').value, demo:false};
+  save(); await refresh();
+  if (S.err){ $('setErr').textContent = S.err; } else $('setLayer').classList.remove('open');
+  schedule();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.layer.open').forEach(l => l.classList.remove('open')); });
+
+document.querySelector('.seg').addEventListener('click', e => { const b = e.target.closest('[data-sm]'); if (!b) return;
+  cfg.smode = b.dataset.sm; save(); S.lKey = S.cKey = ''; renderStreams(); });
+$('sLang').addEventListener('change', e => { cfg.lang = e.target.value; save(); renderStreams(); });
+$('sChips').addEventListener('click', e => { const c = e.target.closest('[data-mid]'); if (!c) return;
+  const id = S.matches.find(m => String(m.id) === c.dataset.mid)?.id; S.multiOff.has(id) ? S.multiOff.delete(id) : S.multiOff.add(id); renderStreams(); });
+$('sAdd').addEventListener('submit', e => { e.preventDefault(); let v = $('sUrl').value.trim(); if (!v) return;
+  if (!/^https?:\/\//i.test(v)) v = 'https://twitch.tv/' + v.replace(/^@/, '');
+  if (!cfg.extra.includes(v)) cfg.extra.push(v); if (cfg.smode === 'single') cfg.lang = v;
+  save(); $('sUrl').value = ''; S.lKey = ''; renderStreams(); });
+$('players').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return;
+  cfg.extra = cfg.extra.filter(u => u !== b.dataset.rm); if (cfg.lang === b.dataset.rm) cfg.lang = ''; save(); S.lKey = ''; renderStreams(); });
+
+refresh().then(schedule);
+}
+</script>
+</body>
+</html>
