@@ -6,7 +6,8 @@
 //   Settings -> Variables -> Secret "PANDASCORE_TOKEN" anlegen -> Deploy.
 // Danach im Dashboard unter "Einstellungen" die Worker-URL als API-Adresse eintragen, Token-Feld leer lassen.
 
-const ALLOWED = [/^\/csgo\/matches\/(running|upcoming)$/, /^\/tournaments\/\d+\/brackets$/, /^\/lives$/];
+// Nur lesende Abfragen für CS-Matches, Spiele, Turniere, Teams und den Live-Index.
+const ALLOWED = [/^\/(csgo\/)?(matches|games|tournaments|series|teams|players|lives)(\/[\w-]+)*$/];
 
 export default {
   async fetch(request, env, ctx) {
@@ -15,6 +16,11 @@ export default {
       'Access-Control-Allow-Methods': 'GET, OPTIONS',
       'Access-Control-Allow-Headers': 'Accept, Authorization',
     };
+    // Live-WebSocket (frames/events) durchreichen; Token bleibt im Worker. Braucht ein PandaScore-Live-Abo.
+    const wsm = new URL(request.url).pathname.match(/^\/ws\/matches\/(\d+)(\/events)?$/);
+    if (wsm && request.headers.get('Upgrade') === 'websocket') {
+      return fetch(`https://live.pandascore.co/matches/${wsm[1]}${wsm[2] || ''}?token=${encodeURIComponent(env.PANDASCORE_TOKEN)}`, { headers: request.headers });
+    }
     if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
     if (request.method !== 'GET') return new Response('Method not allowed', { status: 405, headers: cors });
 
