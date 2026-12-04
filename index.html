@@ -2,165 +2,217 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#15171a">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>CS Turnier-Live</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: Sachlich wie eine Turnier-Übertragung: Ergebnis zuerst, keine Deko.
-   IDEA: Das Scoreboard einer Major-Übertragung, CT-Blau gegen T-Gold.
-   PICTURE: Großes Live-Scoreboard des gewählten Matches mit Karten und Killfeed.
-   COLOUR and TYPE: Sand (Dust-Staub) bzw. nachts Schiefer; CT #3d5f9e, T #c4821f, Live-Rot. Barlow Condensed + Barlow.
-   LAYOUT: Liste der Live-Matches links, Scoreboard rechts; mobil gestapelt. Turnierbaum als Vollbild-Ebene. */
+/* Sachlich wie eine Turnier-Übertragung: Ergebnis zuerst. CT-Blau gegen T-Gold, Live-Rot.
+   Übersicht: Live-Matches + großes Scoreboard + Spielplan. Kompakt: ein Match pro Zeile (Handy). */
 :root{color-scheme:light dark;
- --bg:light-dark(#ece4d2,#15171a);--panel:light-dark(#f8f4ea,#1f2226);--ink:light-dark(#1b1d1f,#ece6d8);
+ --bg:light-dark(#ece4d2,#15171a);--panel:light-dark(#f8f4ea,#1f2226);--panel2:light-dark(#f1ebdd,#262a2f);--ink:light-dark(#1b1d1f,#ece6d8);
  --mute:light-dark(#6b6556,#9a9a94);--line:light-dark(#d3c6a8,#33373e);
- --ct:light-dark(#3d5f9e,#7f9fdc);--t:light-dark(#b8761a,#e2a64a);--live:#d0342c}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+ --ct:light-dark(#3d5f9e,#7f9fdc);--t:light-dark(#b8761a,#e2a64a);--live:#d0342c;--ok:light-dark(#2f7d3b,#6cc47a)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
 h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
-h1{font-size:clamp(30px,5vw,44px);text-wrap:balance}h2{font-size:24px}
+h1{font-size:clamp(26px,4.5vw,40px)}h2{font-size:22px}h3{font-size:18px}
 button,select,input{font:inherit;font-size:16px;color:inherit}
-button{min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--panel);border-radius:8px;cursor:pointer}
+button{min-height:40px;padding:0 14px;border:1px solid var(--line);background:var(--panel);border-radius:8px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--mute)}
 button:focus-visible,input:focus-visible,select:focus-visible,.card:focus-visible{outline:3px solid var(--ct);outline-offset:2px}
 .pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
-header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between;padding:20px max(4vw,14px) 12px}
-.sub{color:var(--mute);font-size:14px;margin-top:6px}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--live);margin-right:6px;vertical-align:1px}
+[aria-pressed=true].tog{background:var(--ct);border-color:var(--ct);color:#fff;font-weight:600}
+.wrap{max-width:1300px;margin:0 auto;padding:0 max(3vw,12px)}
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding-block:14px 10px}
+.sub{color:var(--mute);font-size:14px;margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.sub button{min-height:28px;padding:0 8px;font-size:13px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--live)}
 .demo .dot{background:var(--t)}
-.acts{display:flex;gap:8px;flex-wrap:wrap}
-main{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;padding:0 max(4vw,14px) 24px;max-width:1300px;margin:0 auto}
-.list{display:flex;flex-direction:column;gap:8px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;width:100%;min-height:auto;display:block}
-.card[aria-current=true]{border-color:var(--ink);box-shadow:inset 4px 0 0 var(--live)}
-.card .ev{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:600}
-.row .num{font-size:22px;font-variant-numeric:tabular-nums}
-.board{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.bhead{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
-.bhead .ev{color:var(--mute);font-size:14px}
-.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:22px 16px}
-.team{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-weight:600}
-.badge{width:64px;height:64px;border-radius:12px;display:grid;place-items:center;color:#fff;font:700 22px "Barlow Condensed",sans-serif;overflow:hidden}
-.badge img{width:100%;height:100%;object-fit:contain;background:#fff}
-.a .badge{background:var(--ct)}.b .badge{background:var(--t)}
-.big{font-size:clamp(56px,10vw,96px);font-variant-numeric:tabular-nums;white-space:nowrap}
-.big .sep{color:var(--mute);margin:0 .15em}
-.bo{color:var(--mute);font-size:14px;text-align:center}
-.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:1px;background:var(--line);border-block:1px solid var(--line)}
-.map{background:var(--panel);padding:10px 14px}.map .num{font-size:22px}.map small{color:var(--mute);display:block;font-size:13px}
-.map.on{box-shadow:inset 0 3px 0 var(--live)}
-.lower{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:0}
-.kf{padding:12px 16px;border-right:1px solid var(--line)}.kf ol{list-style:none;margin:8px 0 0;padding:0;max-height:300px;overflow:auto}
-.kf li{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--line);font-size:15px;flex-wrap:wrap}
-.kf .w{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 6px;white-space:nowrap}
-.kf .hs{color:var(--live);font-weight:700;font-size:13px}
-.ct{color:var(--ct);font-weight:600}.tt{color:var(--t);font-weight:600}
-.info{padding:12px 16px;font-size:15px}.info a{color:var(--ct)}
-.note{color:var(--mute);font-size:14px}
-.live-pill{background:var(--live);color:#fff;border-radius:4px;padding:1px 8px;font-size:13px;font-weight:700}
-.up{padding:0 max(4vw,14px) 32px;max-width:1300px;margin:0 auto}
-.up table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-top:10px}
-.up td,.up th{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}.up th{font-size:13px;color:var(--mute);font-weight:600}
-.up td.t{white-space:nowrap;font-variant-numeric:tabular-nums}
-.empty{padding:24px;text-align:center;color:var(--mute);background:var(--panel);border:1px dashed var(--line);border-radius:10px}
-.layer{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;flex-direction:column}
-.layer.open{display:flex}
-.lhead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px max(4vw,14px);border-bottom:1px solid var(--line);flex-wrap:wrap}
-.tree{flex:1;overflow:auto;padding:16px max(4vw,14px) 32px}
-.sect{margin-bottom:24px}.sect h3{font-size:20px;margin-bottom:8px}
-.cols{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
-.col{flex:0 0 220px;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:space-around;gap:12px}
-.col h4{margin:0;font:600 13px Barlow,sans-serif;color:var(--mute)}
-.bm{background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:14px}
-.bm.on{border-color:var(--live);box-shadow:0 0 0 1px var(--live)}
-.bm div{display:flex;justify-content:space-between;padding:5px 10px;gap:8px}.bm div+div{border-top:1px solid var(--line)}
-.bm .win{font-weight:700}.bm .lo{color:var(--mute)}
-.bm small{display:block;padding:2px 10px 5px;color:var(--mute);font-size:12px}
-.set{max-width:560px;padding:16px max(4vw,14px);overflow:auto}
-.set label{display:block;font-weight:600;margin:14px 0 4px}.set input,.set select{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
-.set p{font-size:14px;color:var(--mute);margin:4px 0}
-.err{color:var(--live);font-size:14px}
-footer{padding:0 max(4vw,14px) 40px;max-width:1300px;margin:0 auto;font-size:14px;color:var(--mute)}
-footer a{color:inherit}
-.streams{max-width:1300px;margin:0 auto 16px;padding:0 max(4vw,14px)}
-.stool{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{border:0;border-radius:0;background:var(--panel)}.seg button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
-.stool select,.stool input{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{min-height:36px;padding:0 12px;border-radius:18px;font-size:14px}
-.chip[aria-pressed=true]{background:var(--ct);color:#fff;border-color:var(--ct)}
-.addf{display:flex;gap:6px;flex:1 1 260px;max-width:420px}.addf input{flex:1}
-.players{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.err{color:var(--live)}
+.note{color:var(--mute);font-size:14px;margin:0}
+.empty{padding:20px;text-align:center;color:var(--mute);background:var(--panel);border:1px dashed var(--line);border-radius:10px}
+.live-pill{background:var(--live);color:#fff;border-radius:4px;padding:1px 7px;font-size:12px;font-weight:700;letter-spacing:.03em}
+.badge{width:56px;height:56px;border-radius:12px;display:grid;place-items:center;color:#fff;background:var(--mute);font:700 20px "Barlow Condensed",sans-serif;overflow:hidden;flex:none}
+.badge img{width:100%;height:100%;object-fit:contain;background:#fff;padding:3px}
+.badge.s{width:24px;height:24px;border-radius:5px;font-size:11px}.badge.s img{padding:1px}
+.ta .badge{background:var(--ct)}.tb .badge{background:var(--t)}
+
+/* Übersicht */
+#full{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:14px;margin-bottom:22px}
+.list{display:flex;flex-direction:column;gap:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;text-align:left;width:100%;min-height:auto;display:block;white-space:normal}
+.card[aria-current=true]{border-color:var(--ink);box-shadow:inset 4px 0 0 var(--live)}
+.card .ev{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:600;margin:2px 0}
+.row>span:first-child{display:flex;gap:6px;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.row .num{font-size:22px;font-variant-numeric:tabular-nums}
+.board{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.bhead{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.bhead .ev{color:var(--mute);font-size:14px}
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:18px 12px 14px}
+.team{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-weight:600;font-size:17px}
+.big{font-size:clamp(52px,9vw,88px);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center}
+.big .sep{color:var(--mute);margin:0 .12em}
+.bo{color:var(--mute);font-size:13px;text-align:center}
+.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:1px;background:var(--line);border-block:1px solid var(--line)}
+.map{background:var(--panel);padding:8px 12px}.map .num{font-size:20px}.map small{color:var(--mute);display:block;font-size:12px}
+.map.on{box-shadow:inset 0 3px 0 var(--live)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+/* Rundenleiste */
+.rb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.alive{display:flex;gap:5px;align-items:center}.alive.r{justify-content:flex-end}
+.alive i{width:16px;height:22px;border-radius:4px;background:var(--line)}
+.alive.ct i.on{background:var(--ct)}.alive.t i.on{background:var(--t)}
+.alive b{font:700 26px "Barlow Condensed",sans-serif;margin:0 6px;font-variant-numeric:tabular-nums}
+.clock{text-align:center}.clock .num{font-size:34px;font-variant-numeric:tabular-nums}.clock small{display:block;color:var(--mute);font-size:12px}
+.clock.bomb .num{color:var(--live)}
+/* Spielerstatistik */
+.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border-bottom:1px solid var(--line)}
+.stats>div{padding:10px 14px}.stats>div+div{border-left:1px solid var(--line)}
+.stats table{width:100%;border-collapse:collapse;font-size:15px}
+.stats th{font-size:12px;color:var(--mute);font-weight:600;text-align:right;padding:4px 4px}.stats th:first-child{text-align:left}
+.stats td{padding:5px 4px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}.stats td:first-child{text-align:left;font-weight:600}
+.stats tr.dead td{color:var(--mute)}.stats tr.dead td:first-child{text-decoration:line-through}
+.stats .hp{display:inline-block;width:34px;height:6px;border-radius:3px;background:var(--line);margin-left:6px;vertical-align:middle;overflow:hidden}
+.stats .hp i{display:block;height:100%;background:var(--ok)}
+.stats h3{display:flex;gap:6px;align-items:center;margin-bottom:4px}
+.kf{padding:10px 14px}.kf ol{list-style:none;margin:6px 0 0;padding:0}
+.kf li{display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px dashed var(--line);font-size:14px;flex-wrap:wrap}
+.kf .w{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 6px}
+.kf .hs{color:var(--live);font-weight:700;font-size:12px}
+.ct{color:var(--ct);font-weight:600}.tt{color:var(--t);font-weight:600}
+.hint{padding:10px 14px;font-size:14px;color:var(--mute);border-bottom:1px solid var(--line)}
+/* Streams */
+#streamBox{margin-top:12px}
+.stool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.stool select,.stool input{min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.addf{display:flex;gap:6px;flex:1 1 240px;max-width:380px}.addf input{flex:1}
+.players{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
 .players.one{grid-template-columns:minmax(0,1fr)}
 .pl{background:#000;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
 .pl .vid{position:relative;aspect-ratio:16/9}.pl iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .pl .cap{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 10px;background:var(--panel);font-size:14px}
-.pl .cap a{color:var(--ct)}.pl .cap button{min-height:32px;padding:0 10px;font-size:13px}
-.pl .nov{position:absolute;inset:0;display:grid;place-items:center;color:#ddd;padding:16px;text-align:center;font-size:15px}
-.pl .nov a{color:#9fc0ff}
-@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}.list{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory}.list .card{flex:0 0 78%;scroll-snap-align:start}.lower{grid-template-columns:minmax(0,1fr)}.kf{border-right:0;border-bottom:1px solid var(--line)}}
-@media(max-width:600px){.badge{width:48px;height:48px;font-size:17px}.score{padding:16px 8px}.up table{font-size:13px}.up .hide{display:none}}
+.pl .cap a{color:var(--ct)}.pl .cap button{min-height:30px;padding:0 10px;font-size:13px}
+.pl .nov{position:absolute;inset:0;display:grid;place-items:center;color:#ddd;padding:16px;text-align:center;font-size:15px}.pl .nov a{color:#9fc0ff}
+
+/* Kompakt */
+#mini{display:none;flex-direction:column;gap:8px;margin-bottom:22px}
+body.mini #mini{display:flex}body.mini #full{display:none}
+.mrow{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer;text-align:left;width:100%;white-space:normal;display:block;min-height:auto}
+.mrow .ev{font-size:12px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.mline{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin-top:4px}
+.mline .tn{display:flex;gap:6px;align-items:center;font-weight:600;overflow:hidden;white-space:nowrap}.mline .tn span{overflow:hidden;text-overflow:ellipsis}
+.mline .tn.r{justify-content:flex-end;text-align:right}
+.mline .num{font-size:28px;font-variant-numeric:tabular-nums;white-space:nowrap}.mline small{font:600 14px Barlow,sans-serif;color:var(--mute)}
+.minfo{display:flex;justify-content:center;gap:12px;font-size:13px;color:var(--mute);margin-top:2px}
+.minfo b{color:var(--ink)}
+
+/* Spielplan */
+.up{margin-bottom:28px}
+.up h2{margin-bottom:8px}
+.day{margin:12px 0 6px;font:700 15px Barlow,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.ul{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ui{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px}
+.ui+.ui{border-top:1px solid var(--line)}
+.ui .tm{font:700 20px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.ui .vs{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-weight:600}
+.ui .vs span{display:inline-flex;gap:6px;align-items:center}
+.ui .meta{font-size:13px;color:var(--mute)}
+.ui .cd{font-size:13px;color:var(--mute);text-align:right;white-space:nowrap}
+.ui.soon .cd{color:var(--live);font-weight:600}
+
+/* Ebenen */
+.layer{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;flex-direction:column}
+.layer.open{display:flex}
+.lhead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px max(3vw,12px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.lhead select{min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.tree{flex:1;overflow:auto;padding:14px max(3vw,12px) 32px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-bottom:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.sect{margin-bottom:22px}.sect>h3{margin-bottom:8px}
+.cols{display:flex;gap:26px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity}
+.col{flex:0 0 210px;display:flex;flex-direction:column;justify-content:space-around;gap:10px;scroll-snap-align:start;position:relative;padding-top:24px}
+.col h4{position:absolute;top:0;left:0;margin:0;font:700 13px Barlow,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.bm{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:14px}
+.tr .col+.col .bm::before{content:"";position:absolute;left:-27px;top:50%;width:26px;border-top:2px solid var(--line)}
+.bm.on{border-color:var(--live);box-shadow:0 0 0 1px var(--live)}
+.bm.me{background:color-mix(in srgb,var(--ct) 14%,var(--panel))}
+.bm div{display:flex;justify-content:space-between;padding:4px 9px;gap:8px}.bm div+div{border-top:1px solid var(--line)}
+.bm .win{font-weight:700}.bm .lo{color:var(--mute)}
+.bm small{display:block;padding:2px 9px 4px;color:var(--mute);font-size:12px;border-top:1px solid var(--line)}
+.stand{width:100%;max-width:520px;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;font-size:15px}
+.stand th,.stand td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}.stand th{font-size:12px;color:var(--mute)}
+.stand td.n{text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+.stand tr.q td:first-child{box-shadow:inset 4px 0 0 var(--ok)}.stand tr.x td{color:var(--mute)}.stand tr.x td:first-child{box-shadow:inset 4px 0 0 var(--live)}
+.set{max-width:520px;padding:14px max(3vw,12px);overflow:auto}
+.set label{display:block;font-weight:600;margin:14px 0 4px}.set input,.set select{width:100%;min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.set p{font-size:14px;color:var(--mute);margin:4px 0}
+.set details{margin-top:18px;border-top:1px solid var(--line);padding-top:10px}.set summary{cursor:pointer;font-weight:600}
+footer{font-size:13px;color:var(--mute);padding-bottom:36px}footer a{color:inherit}
+
+@media(max-width:860px){#full{grid-template-columns:minmax(0,1fr)}.list{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.list .card{flex:0 0 76%;scroll-snap-align:start}}
+@media(max-width:640px){.badge{width:44px;height:44px;font-size:16px}.score{padding:14px 6px 10px}.team{font-size:15px}
+ .stats{grid-template-columns:minmax(0,1fr)}.stats>div+div{border-left:0;border-top:1px solid var(--line)}
+ .alive i{width:11px;height:18px}.alive b{font-size:22px;margin:0 3px}.clock .num{font-size:28px}
+ header .acts{width:100%}header .acts .seg{flex:1}header .acts .seg button{flex:1}
+ .ui{grid-template-columns:50px minmax(0,1fr)}.ui .cd{grid-column:2;text-align:left}}
 @media(prefers-reduced-motion:no-preference){.kf li.new{animation:in .5s ease-out}@keyframes in{from{background:color-mix(in srgb,var(--t) 30%,transparent)}}}
 </style>
 </head>
 <body>
+<div class="wrap">
 <header>
   <div>
-    <h1 id="title">CS Turnier-Live</h1>
+    <h1>CS Turnier-Live</h1>
     <div class="sub" id="status"><span class="dot"></span>Lade …</div>
   </div>
   <div class="acts">
+    <div class="seg" role="group" aria-label="Ansicht"><button data-view="full">Übersicht</button><button data-view="mini">Kompakt</button></div>
     <button class="pri" id="btnTree">Turnierbaum</button>
-    <button id="btnRefresh">Aktualisieren</button>
-    <button id="btnSet">Einstellungen</button>
+    <button id="btnSet" aria-label="Einstellungen" title="Einstellungen">⚙</button>
   </div>
 </header>
 
-<section class="streams" aria-label="Streams">
-  <div class="stool">
-    <div class="seg" role="group" aria-label="Stream-Ansicht">
-      <button data-sm="off">Kein Stream</button><button data-sm="single">Einzeln</button><button data-sm="multi">Nebeneinander</button>
-    </div>
-    <select id="sLang" aria-label="Stream auswählen" hidden></select>
-    <div class="chips" id="sChips" hidden></div>
-    <form class="addf" id="sAdd" hidden><input id="sUrl" placeholder="Twitch-Kanal oder Link" aria-label="Eigenen Stream hinzufügen" autocomplete="off"><button type="submit">Hinzufügen</button></form>
-  </div>
-  <p class="note" id="sNote" hidden></p>
-  <div class="players" id="players"></div>
-</section>
-
-<main>
+<main id="full">
   <nav class="list" id="list" aria-label="Laufende Matches"></nav>
-  <section id="board" aria-live="polite"></section>
+  <div>
+    <section id="board" aria-live="polite"></section>
+    <section id="streamBox" hidden>
+      <div class="stool">
+        <select id="sPick" aria-label="Stream auswählen"></select>
+        <form class="addf" id="sAdd"><input id="sUrl" placeholder="Twitch-Kanal oder Link" aria-label="Eigenen Stream hinzufügen" autocomplete="off"><button type="submit">+</button></form>
+      </div>
+      <p class="note" id="sNote" hidden></p>
+      <div class="players" id="players"></div>
+    </section>
+  </div>
 </main>
 
+<section id="mini" aria-label="Kompakte Ansicht"></section>
+
 <section class="up">
-  <h2>Als Nächstes</h2>
+  <h2>Wer spielt wann</h2>
   <div id="upcoming"></div>
 </section>
 
-<footer>
-  Datenquelle: <a href="https://developers.pandascore.co/docs/introduction" target="_blank" rel="noopener">PandaScore API</a>. Ohne API-Token läuft die Seite mit simulierten Demo-Daten (fiktive Teams und Spieler).
-</footer>
+<footer>Daten: <a href="https://developers.pandascore.co/docs/introduction" target="_blank" rel="noopener">PandaScore</a> über einen eigenen Proxy. Zeiten in deiner Ortszeit.</footer>
+</div>
 
 <div class="layer" id="treeLayer" role="dialog" aria-modal="true" aria-labelledby="treeTitle">
-  <div class="lhead"><h2 id="treeTitle">Turnierbaum</h2><button id="treeClose">Schließen</button></div>
+  <div class="lhead"><h2 id="treeTitle">Turnierbaum</h2><div class="acts"><select id="treeStage" aria-label="Turnierphase" hidden></select><button id="treeClose">Schließen</button></div></div>
   <div class="tree" id="tree"></div>
 </div>
 
 <div class="layer" id="setLayer" role="dialog" aria-modal="true" aria-labelledby="setTitle">
   <div class="lhead"><h2 id="setTitle">Einstellungen</h2><button id="setClose">Schließen</button></div>
   <form class="set" id="setForm">
-    <label for="fToken">PandaScore API-Token</label>
-    <input id="fToken" type="password" autocomplete="off" placeholder="leer lassen bei Proxy">
-    <p>Kostenlos unter pandascore.co erhältlich. Wird nur in diesem Browser gespeichert (localStorage).</p>
-    <label for="fBase">API-Adresse</label>
-    <input id="fBase" type="url" placeholder="https://api.pandascore.co">
-    <p>Standard: https://api.pandascore.co. Mit eigenem Proxy (z. B. Cloudflare Worker aus worker.js) hier dessen URL eintragen; das Token liegt dann im Proxy.</p>
     <label for="fTier">Turniere</label>
     <select id="fTier">
       <option value="sa">Große Turniere (Tier S und A, z. B. Majors)</option>
@@ -169,8 +221,15 @@ footer a{color:inherit}
     </select>
     <label for="fInt">Aktualisierung</label>
     <select id="fInt"><option value="15">alle 15 s</option><option value="30">alle 30 s</option><option value="60">alle 60 s</option></select>
+    <details>
+      <summary>Erweitert</summary>
+      <label for="fBase">Daten-Adresse (Proxy)</label>
+      <input id="fBase" type="url">
+      <p>Standard ist der eingebaute Proxy. Das API-Token liegt dort, nicht im Browser.</p>
+      <label for="fDemo"><input id="fDemo" type="checkbox" style="width:auto;min-height:auto;margin-right:8px">Demo-Modus (fiktive Daten)</label>
+    </details>
     <p class="err" id="setErr"></p>
-    <div class="acts" style="margin-top:16px"><button class="pri" type="submit">Speichern und laden</button><button type="button" id="setDemo">Demo-Modus</button></div>
+    <div class="acts" style="margin-top:16px"><button class="pri" type="submit">Speichern</button></div>
   </form>
 </div>
 
@@ -178,21 +237,31 @@ footer a{color:inherit}
 {
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DEF = {token:'', base:'https://api.pandascore.co', tier:'sa', int:'30', demo:false, smode:'off', extra:[], lang:''};
+const PROXY = 'https://cs-proxy.chrissi-rueckert.workers.dev';
+const DEF = {base:PROXY, tier:'sa', int:'30', demo:false, view:'full', smode:'off', pick:'', extra:[], stats:true};
 let cfg = {...DEF};
 try { cfg = {...DEF, ...JSON.parse(localStorage.getItem('csdash') || '{}')}; } catch {}
-const save = () => { try { localStorage.setItem('csdash', JSON.stringify(cfg)); } catch {} };
+// Altlasten: Token nie mehr im Browser halten, direkte API-Adresse auf den Proxy umstellen.
+delete cfg.token; delete cfg.lang;
+if (!cfg.base || /api\.pandascore\.co/.test(cfg.base)) cfg.base = PROXY;
+if (!['off','match','all'].includes(cfg.smode)) cfg.smode = 'off';
+const qs = new URLSearchParams(location.search);
+if (/kompakt|mini/i.test(qs.get('ansicht') || '')) cfg.view = 'mini';
+// ?demo=1 gilt nur für diesen Aufruf und wird nicht gespeichert.
+let tmpDemo = qs.get('demo') === '1';
+const savedDemo = !!cfg.demo;
+const save = () => { try { localStorage.setItem('csdash', JSON.stringify({...cfg, demo:tmpDemo ? savedDemo : cfg.demo})); } catch {} };
+save();
+if (tmpDemo) cfg.demo = true;
 
-const S = {mode:'demo', matches:[], upcoming:[], sel:null, kills:{}, err:'', updated:null, timer:null, ws:null, wsFor:null, multiOff:new Set(), pKey:'', cKey:'', lKey:''};
+const S = {mode:'demo', matches:[], upcoming:[], sel:null, err:'', updated:null, timer:null,
+  live:{}, liveDenied:false, ws:null, wsEv:null, wsFor:null, rosters:new Map(), pKey:'', oKey:'', stages:new Map(), treeTid:null};
 
 /* ---------- API ---------- */
+const base = () => (cfg.base || PROXY).replace(/\/$/, '');
 async function api(path){
-  const base = (cfg.base || DEF.base).replace(/\/$/, '');
-  // Token als URL-Parameter statt Header: so bleibt es eine "einfache" CORS-Anfrage ohne Preflight,
-  // was den Direktabruf aus einer lokal geöffneten Datei (file://) am ehesten ermöglicht.
-  const url = base + path + (cfg.token ? (path.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(cfg.token) : '');
-  const r = await fetch(url);
-  if (!r.ok) throw new Error('HTTP ' + r.status + (r.status === 401 ? ' – Token ungültig' : r.status === 403 ? ' – Endpunkt nicht im Abo enthalten' : ''));
+  const r = await fetch(base() + path);
+  if (!r.ok) throw new Error('HTTP ' + r.status + (r.status === 403 ? ' – nicht im Abo enthalten' : ''));
   return r.json();
 }
 const tierOk = t => cfg.tier === 'all' || !t || (cfg.tier === 'sa' ? 'sa' : 'sab').includes(String(t).toLowerCase());
@@ -201,33 +270,85 @@ function norm(m){
   while (op.length < 2) op.push({name:'TBD'});
   const sc = op.map(o => (m.results || []).find(r => r.team_id === o.id)?.score ?? 0);
   const games = (m.games || []).slice().sort((a,b) => a.position - b.position).map(g => ({
-    pos:g.position, status:g.status, win:g.winner?.id ?? null, map:g.map?.name || '', r:null}));
-  const streams = (m.streams_list || []).filter(x => x.raw_url || x.embed_url).map(x => ({url:x.raw_url || x.embed_url, embed:x.embed_url || '', lang:x.language || '', main:!!x.main, off:!!x.official}))
+    id:g.id, pos:g.position, status:g.status, win:g.winner?.id ?? null, map:g.map?.name || '', r:null}));
+  const streams = (m.streams_list || []).filter(x => x.raw_url || x.embed_url).map(x => ({url:x.raw_url || x.embed_url, lang:x.language || '', main:!!x.main, off:!!x.official}))
     .sort((a,b) => b.main - a.main || b.off - a.off);
-  return {id:m.id, name:m.name, status:m.status, bo:m.number_of_games || games.length,
+  const rn = /round\s*(\d+)/i.exec(m.name || '');
+  return {id:m.id, name:m.name || '', status:m.status, bo:m.number_of_games || games.length,
     league:m.league?.name || '', event:m.serie?.full_name || m.serie?.name || '', stage:m.tournament?.name || '',
-    tid:m.tournament?.id ?? m.tournament_id, tier:m.tournament?.tier,
-    teams:op.map(o => ({id:o.id, name:o.name || 'TBD', acr:o.acronym || (o.name || '?').slice(0,3).toUpperCase(), img:o.image_url || ''})),
-    score:sc, games, begin:m.begin_at || m.scheduled_at, streams, stream:streams[0]?.url || '', prev:(m.previous_matches || []).map(p => p.match_id)};
+    tid:m.tournament?.id ?? m.tournament_id, sid:m.serie?.id ?? m.serie_id, tier:m.tournament?.tier, round:rn ? +rn[1] : null,
+    teams:op.map(o => ({id:o.id ?? null, name:o.name || 'TBD', acr:o.acronym || (o.name || '?').slice(0,3).toUpperCase(), img:o.image_url || ''})),
+    score:sc, games, begin:m.begin_at || m.scheduled_at, streams, prev:(m.previous_matches || []).filter(p => p.type !== 'loser').map(p => p.match_id), winner:m.winner_id ?? m.winner?.id ?? null};
 }
 async function loadLive(){
   const [run, up] = await Promise.all([
     api('/csgo/matches/running?per_page=50'),
-    api('/csgo/matches/upcoming?per_page=40&sort=begin_at')]);
+    api('/csgo/matches/upcoming?per_page=100&sort=begin_at')]);
   S.matches = run.map(norm).filter(m => tierOk(m.tier));
-  S.upcoming = up.map(norm).filter(m => tierOk(m.tier)).slice(0, 12);
+  S.upcoming = up.map(norm).filter(m => tierOk(m.tier)).slice(0, 24);
+}
+async function roster(team){
+  if (!team?.id) return [];
+  if (S.rosters.has(team.id)) return S.rosters.get(team.id);
+  S.rosters.set(team.id, []);
+  try { const t = await api('/teams/' + team.id); S.rosters.set(team.id, (t.players || []).filter(p => p.active !== false).map(p => p.name)); }
+  catch {}
+  return S.rosters.get(team.id);
 }
 
-/* ---------- Demo (fiktive Daten, simuliert) ---------- */
+/* ---------- Live-Kanal (Spieler, Rundenzeit, Kills) – nur mit PandaScore-Live-Abo ---------- */
+const num = (...v) => v.find(x => typeof x === 'number' && isFinite(x));
+function parseFrame(m, d){
+  const f = d.payload || d;
+  const sides = f.counter_terrorists || f.terrorists
+    ? [['ct', f.counter_terrorists], ['t', f.terrorists]]
+    : (f.teams || []).map(t => [String(t.side || '').toLowerCase().startsWith('c') ? 'ct' : 't', t]);
+  const teams = [null, null];
+  for (const [side, t] of sides){ if (!t) continue;
+    let i = m.teams.findIndex(x => x.id != null && (x.id === t.id || x.id === t.team_id));
+    if (i < 0) i = m.teams.findIndex(x => x.name && x.name === t.name);
+    if (i < 0) i = teams[0] ? 1 : 0;
+    teams[i] = {side, score:num(t.score, t.round_score), players:(t.players || []).map(p => ({name:p.name || p.nickname || '?',
+      k:num(p.kills) ?? 0, d:num(p.deaths) ?? 0, a:num(p.assists) ?? 0, hp:num(p.hp, p.health), alive:p.is_alive ?? p.alive ?? ((num(p.hp, p.health) ?? 1) > 0)}))};
+  }
+  if (!teams[0] && !teams[1]) return null;
+  const prev = S.live[m.id] || {};
+  const tl = num(f.round_time, f.time_left, f.timer, f.round?.time_left, f.round?.timer, f.clock);
+  return {teams:[teams[0] || prev.teams?.[0], teams[1] || prev.teams?.[1]], round:num(f.round, f.current_round, f.round?.number),
+    tl, at:Date.now(), bomb:!!(f.bomb_planted ?? f.round?.bomb_planted), kills:prev.kills || [], real:true};
+}
+function connectLive(m){
+  if (S.mode !== 'live' || S.liveDenied || S.wsFor === m.id || !window.WebSocket) return;
+  try { S.ws?.close(); S.wsEv?.close(); } catch {}
+  S.wsFor = m.id;
+  const wb = base().replace(/^http/, 'ws') + '/ws/matches/' + m.id;
+  const deny = e => { if ([4001,4003,1008].includes(e.code)){ S.liveDenied = true; renderLive(); } };
+  try {
+    S.ws = new WebSocket(wb);
+    S.ws.onmessage = e => { let d; try { d = JSON.parse(e.data); } catch { return; }
+      const p = parseFrame(m, d); if (p){ S.live[m.id] = p; if (S.sel === m.id || cfg.view === 'mini') renderLive(); } };
+    S.ws.onclose = deny;
+    S.wsEv = new WebSocket(wb + '/events');
+    S.wsEv.onmessage = e => { let d; try { d = JSON.parse(e.data); } catch { return; }
+      const ev = d.payload ? d : d.event || d; if (ev.type !== 'kill' || !ev.payload) return;
+      const p = ev.payload, L = S.live[m.id] ||= {teams:[], kills:[]};
+      L.kills.unshift({killer:p.killer?.name || '?', victim:(p.killed || p.victim)?.name || '?',
+        side:String(p.killer?.side || '').toLowerCase().startsWith('c') ? 'ct' : 't', w:p.weapon?.name || '', hs:!!p.headshot, id:Math.random()});
+      L.kills.length = Math.min(L.kills.length, 8); if (S.sel === m.id) renderLive(); };
+    S.wsEv.onclose = deny;
+  } catch {}
+}
+
+/* ---------- Demo (fiktive Teams, simuliert) ---------- */
 const DT = [['Nordlicht','NRL'],['Iron Wolves','IRW'],['Kraken Esports','KRK'],['Polar Five','PL5'],['Red Mesa','RMS'],['Ghost Signal','GHS'],['Vanta','VNT'],['Sandstorm','SND']]
   .map((t,i) => ({id:100+i, name:t[0], acr:t[1], img:'', players:['ace','mirko','juno','bless','zed','kowa','ravn','teo','lynx','omar','fenn','skad','dove','brix','nils','vex'].slice((i%3)*5,(i%3)*5+5).map(p => p + (i+1))}));
 const MAPS = ['Mirage','Inferno','Nuke','Ancient','Anubis','Dust2','Train'];
-const WPN = ['AK-47','M4A1-S','M4A4','AWP','Desert Eagle','USP-S','Glock-18','Galil AR','FAMAS','MP9','HE-Granate'];
+const WPN = ['AK-47','M4A1-S','M4A4','AWP','Desert Eagle','USP-S','Glock-18','Galil AR','FAMAS','MP9'];
 let demo = null;
 function mkDemo(){
   const T = DT, bm = [];
-  const mk = (id, a, b, name, status, sc, games, prev=[]) => ({id, name, status, bo:3, league:'Demo League', event:'Demo Major 2026', stage:'Playoffs', tid:1, tier:'s',
-    teams:[a ? {...a} : {name:'TBD', acr:'TBD'}, b ? {...b} : {name:'TBD', acr:'TBD'}], score:sc, games, begin:null, streams:[], stream:'', prev});
+  const mk = (id, a, b, name, status, sc, games, prev=[]) => ({id, name, status, bo:3, league:'Demo League', event:'Demo Major 2026', stage:'Playoffs', tid:1, sid:1, tier:'s', round:null,
+    teams:[a ? {...a} : {id:null, name:'TBD', acr:'TBD'}, b ? {...b} : {id:null, name:'TBD', acr:'TBD'}], score:sc, games, begin:null, streams:[], prev, winner:null});
   const g = (pos, map, status, win, r) => ({pos, map, status, win, r});
   bm.push(mk(1, T[0], T[7], 'Viertelfinale 1', 'finished', [2,0], [g(1,'Mirage','finished',100,[13,8]), g(2,'Nuke','finished',100,[13,11])]));
   bm.push(mk(2, T[3], T[4], 'Viertelfinale 2', 'finished', [1,2], [g(1,'Inferno','finished',103,[13,10]), g(2,'Ancient','finished',104,[9,13]), g(3,'Anubis','finished',104,[11,13])]));
@@ -236,33 +357,51 @@ function mkDemo(){
   bm.push(mk(5, T[0], T[4], 'Halbfinale 1', 'not_started', [0,0], [], [1,2]));
   bm.push(mk(6, null, null, 'Halbfinale 2', 'not_started', [0,0], [], [3,4]));
   bm.push(mk(7, null, null, 'Großes Finale', 'not_started', [0,0], [], [5,6]));
-  return {bm, teams:T};
+  bm[0].winner = 100; bm[1].winner = 104;
+  return {bm};
+}
+function demoState(m){
+  return S.live[m.id] ||= {teams:m.teams.map((t, i) => ({side:i === 0 ? 'ct' : 't', players:DT.find(d => d.id === t.id).players.map(n => ({name:n, k:0, d:0, a:0, hp:100, alive:true}))})),
+    tl:115, at:Date.now(), bomb:false, kills:[], round:1};
 }
 function demoTick(){
   for (const m of demo.bm.filter(x => x.status === 'running')){
     const g = m.games.find(x => x.status === 'running'); if (!g) continue;
-    const [A, B] = m.teams.map(t => DT.find(d => d.id === t.id));
-    const k = S.kills[m.id] ||= [];
-    const aKills = Math.random() < .5, killer = (aKills ? A : B).players[Math.random()*5|0], victim = (aKills ? B : A).players[Math.random()*5|0];
-    const half = (g.r[0] + g.r[1]) < 12, aCT = half;
-    k.unshift({killer, victim, kSide:(aKills === aCT) ? 'ct' : 't', w:WPN[Math.random()*WPN.length|0], hs:Math.random() < .45, t:Date.now(), id:Math.random()});
-    k.length = Math.min(k.length, 40);
-    if (Math.random() < .22){
-      g.r[Math.random() < .5 ? 0 : 1]++;
-      const w = g.r.findIndex(x => x >= 13);
-      if (w >= 0 && Math.abs(g.r[0] - g.r[1]) >= 2){
-        g.status = 'finished'; g.win = m.teams[w].id; m.score[w]++;
+    const L = demoState(m); L.round = g.r[0] + g.r[1] + 1;
+    const left = Math.max(0, L.tl - (Date.now() - L.at) / 1000);
+    const alive = L.teams.map(t => t.players.filter(p => p.alive));
+    if (alive[0].length && alive[1].length && left > 0 && Math.random() < .45){
+      const a = Math.random() < .5 ? 0 : 1, killer = alive[a][Math.random()*alive[a].length|0], victim = alive[1-a][Math.random()*alive[1-a].length|0];
+      killer.k++; victim.d++; victim.alive = false; victim.hp = 0;
+      const helper = alive[a].filter(p => p !== killer)[0]; if (helper && Math.random() < .3) helper.a++;
+      alive[a].forEach(p => { if (p.alive) p.hp = Math.max(5, p.hp - (Math.random()*30|0)); });
+      L.kills.unshift({killer:killer.name, victim:victim.name, side:L.teams[a].side, w:WPN[Math.random()*WPN.length|0], hs:Math.random() < .45, id:Math.random()});
+      L.kills.length = Math.min(L.kills.length, 8);
+    }
+    if (!L.bomb && left < 60 && alive[L.teams.findIndex(t => t.side === 't')]?.length && Math.random() < .25){ L.bomb = true; L.tl = 40; L.at = Date.now(); }
+    const al = L.teams.map(t => t.players.filter(p => p.alive).length);
+    const now = Math.max(0, L.tl - (Date.now() - L.at) / 1000);
+    if (al[0] === 0 || al[1] === 0 || now <= 0){
+      const ctI = L.teams.findIndex(t => t.side === 'ct');
+      const w = al[0] === 0 ? 1 : al[1] === 0 ? 0 : (L.bomb ? 1 - ctI : ctI);
+      g.r[w]++;
+      const wi = g.r.findIndex(x => x >= 13);
+      if (wi >= 0 && Math.abs(g.r[0] - g.r[1]) >= 2){
+        g.status = 'finished'; g.win = m.teams[wi].id; m.score[wi]++;
         const nx = m.games.find(x => x.status === 'not_started');
-        if (m.score[w] >= 2 || !nx){ m.status = 'finished'; propagate(m, w); }
+        if (m.score[wi] >= 2 || !nx){ m.status = 'finished'; m.winner = m.teams[wi].id; propagate(m, wi); }
         else { nx.status = 'running'; nx.r = [0,0]; }
       }
+      if (g.r[0] + g.r[1] === 12) L.teams.forEach(t => t.side = t.side === 'ct' ? 't' : 'ct');
+      L.teams.forEach(t => t.players.forEach(p => { p.alive = true; p.hp = 100; }));
+      L.tl = 115; L.at = Date.now(); L.bomb = false;
     }
   }
 }
 function propagate(m, w){
   const nx = demo.bm.find(x => x.prev.includes(m.id)); if (!nx) return;
   nx.teams[nx.prev.indexOf(m.id)] = {...m.teams[w]};
-  if (nx.teams.every(t => t.id)){ nx.status = 'running'; nx.games = [{pos:1, map:MAPS[Math.random()*7|0], status:'running', win:null, r:[0,0]}, {pos:2, map:MAPS[Math.random()*7|0], status:'not_started', r:null}, {pos:3, map:MAPS[Math.random()*7|0], status:'not_started', r:null}]; }
+  if (nx.teams.every(t => t.id)){ nx.status = 'running'; nx.games = [1,2,3].map(p => ({pos:p, map:MAPS[Math.random()*7|0], status:p === 1 ? 'running' : 'not_started', win:null, r:p === 1 ? [0,0] : null})); }
 }
 function loadDemo(){
   demo ||= mkDemo();
@@ -270,92 +409,151 @@ function loadDemo(){
   S.upcoming = demo.bm.filter(m => m.status === 'not_started').map((m,i) => ({...m, begin:new Date(Date.now() + (i+1)*5400e3).toISOString()}));
 }
 
-/* ---------- Killfeed (PandaScore Live-WebSocket, nur mit Live-Abo) ---------- */
-async function connectFeed(m){
-  if (S.mode !== 'live' || !cfg.token || S.wsFor === m.id) return;
-  try { S.ws?.close(); } catch {}
-  S.ws = null; S.wsFor = m.id;
-  try {
-    const lives = await api('/lives');
-    const l = lives.find(x => (x.match?.id ?? x.event?.game?.match_id) === m.id) || lives.find(x => x.event?.game && m.games.length && x.event.game.match_id === m.id);
-    const ep = l && (l.endpoints || []).find(e => e.type === 'events');
-    if (!ep) { S.kills[m.id] = null; render(); return; }
-    const ws = new WebSocket(ep.url + (ep.url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(cfg.token));
-    S.ws = ws; S.kills[m.id] = [];
-    ws.onmessage = e => {
-      let d; try { d = JSON.parse(e.data); } catch { return; }
-      const ev = d.payload ? d : d.event || d;
-      if (ev.type !== 'kill' || !ev.payload) return;
-      const p = ev.payload;
-      (S.kills[m.id] ||= []).unshift({killer:p.killer?.name || '?', victim:(p.killed || p.victim)?.name || '?',
-        kSide:String(p.killer?.side || '').toLowerCase().startsWith('c') ? 'ct' : 't', w:p.weapon?.name || '', hs:!!p.headshot, t:Date.now(), id:Math.random()});
-      S.kills[m.id].length = Math.min(S.kills[m.id].length, 40);
-      if (S.sel === m.id) renderBoard();
-    };
-    ws.onerror = () => { S.kills[m.id] = null; renderBoard(); };
-  } catch { S.kills[m.id] = null; render(); }
+/* ---------- Hilfen ---------- */
+const badge = (t, s='') => `<span class="badge ${s}">${t.img && S.mode === 'live' ? `<img src="${esc(t.img)}" alt="" loading="lazy" onerror="this.remove()">` : esc(t.acr)}</span>`;
+const hm = iso => new Date(iso).toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'});
+const fmtT = iso => iso ? new Date(iso).toLocaleString('de-DE', {weekday:'short', day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) : '–';
+function dayLabel(iso){
+  const d = new Date(iso), t = new Date(); t.setHours(0,0,0,0);
+  const diff = Math.round((new Date(d).setHours(0,0,0,0) - t) / 864e5);
+  return diff === 0 ? 'Heute' : diff === 1 ? 'Morgen' : d.toLocaleDateString('de-DE', {weekday:'long', day:'2-digit', month:'2-digit'});
 }
+function until(iso){
+  const s = (new Date(iso) - Date.now()) / 1000;
+  if (s <= 0) return 'gleich';
+  if (s < 3600) return 'in ' + Math.max(1, Math.round(s / 60)) + ' min';
+  if (s < 86400){ const mins = Math.round(s / 60); return 'in ' + Math.floor(mins / 60) + ' h ' + (mins % 60) + ' min'; }
+  return 'in ' + Math.round(s / 86400) + ' Tagen';
+}
+const curMap = m => m.games.find(g => g.status === 'running');
+const stageTxt = m => [m.stage, m.round ? 'Runde ' + m.round : (m.name && !/ vs /i.test(m.name) ? m.name : '')].filter(Boolean).join(' · ');
+const clockOf = L => { const s = Math.max(0, Math.round(L.tl - (Date.now() - L.at) / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const aliveN = T => T ? T.players.filter(p => p.alive).length : null;
 
-/* ---------- Rendering ---------- */
-const badge = t => `<span class="badge">${t.img && S.mode === 'live' ? `<img src="${esc(t.img)}" alt="" onerror="this.replaceWith(document.createTextNode('${esc(t.acr)}'))">` : esc(t.acr)}</span>`;
-const fmtT = iso => iso ? new Date(iso).toLocaleString('de-DE', {weekday:'short', hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit'}) : '–';
-function curMap(m){ return m.games.find(g => g.status === 'running'); }
-
+/* ---------- Übersicht ---------- */
 function renderList(){
   if (!S.matches.length){ $('list').innerHTML = `<div class="empty">Gerade läuft kein Match${cfg.tier === 'all' ? '' : ' in großen Turnieren'}.</div>`; return; }
   $('list').innerHTML = S.matches.map(m => {
     const g = curMap(m);
     return `<button class="card" data-id="${esc(m.id)}" aria-current="${m.id === S.sel}">
-      <div class="ev">${esc(m.event || m.league)} · ${esc(m.name)}</div>
-      ${m.teams.map((t,i) => `<div class="row"><span>${esc(t.name)}</span><span class="num">${esc(m.score[i])}${g?.r ? ` <small class="note">(${esc(g.r[i])})</small>` : ''}</span></div>`).join('')}
-      <div class="ev">${g ? `<span class="live-pill">LIVE</span> Karte ${esc(g.pos)}${g.map ? ' · ' + esc(g.map) : ''}` : 'Bo' + esc(m.bo)}</div></button>`;
+      <div class="ev">${esc(m.event || m.league)} · ${esc(stageTxt(m))}</div>
+      ${m.teams.map((t,i) => `<div class="row"><span>${badge(t, 's')}${esc(t.name)}</span><span class="num">${esc(m.score[i])}${g?.r ? ` <small class="note">(${esc(g.r[i])})</small>` : ''}</span></div>`).join('')}
+      <div class="ev">${g ? `<span class="live-pill">LIVE</span> Karte ${esc(g.pos)}${g.map ? ' · ' + esc(g.map) : ''}` : 'Best of ' + esc(m.bo)}</div></button>`;
   }).join('');
 }
 function renderBoard(){
   const m = S.matches.find(x => x.id === S.sel);
-  if (!m){ $('board').innerHTML = `<div class="empty">Wähle links ein Match aus.</div>`; return; }
-  const g = curMap(m), k = S.kills[m.id];
+  if (!m){ $('board').innerHTML = S.matches.length ? '' : `<div class="empty">Sobald ein Match läuft, erscheint hier das Scoreboard. Unten steht, wer als Nächstes spielt.</div>`; return; }
   const maps = Array.from({length:Math.max(m.bo, m.games.length)}, (_, i) => m.games[i] || {pos:i+1, status:'not_started'});
   $('board').innerHTML = `<article class="board">
-    <div class="bhead"><div><strong>${esc(m.event || m.league)}</strong><div class="ev">${esc(m.stage)} · ${esc(m.name)}</div></div>
-      <span class="live-pill">LIVE</span></div>
+    <div class="bhead"><div><strong>${esc(m.event || m.league)}</strong><div class="ev">${esc(stageTxt(m))}</div></div><span class="live-pill">LIVE</span></div>
     <div class="score">
-      <div class="team a">${badge(m.teams[0])}<span>${esc(m.teams[0].name)}</span></div>
+      <div class="team ta">${badge(m.teams[0])}<span>${esc(m.teams[0].name)}</span></div>
       <div><div class="big num">${esc(m.score[0])}<span class="sep">:</span>${esc(m.score[1])}</div><div class="bo">Karten · Best of ${esc(m.bo)}</div></div>
-      <div class="team b">${badge(m.teams[1])}<span>${esc(m.teams[1].name)}</span></div>
+      <div class="team tb">${badge(m.teams[1])}<span>${esc(m.teams[1].name)}</span></div>
     </div>
     <div class="maps">${maps.map(x => {
       const wn = x.win == null ? '' : m.teams.find(t => t.id === x.win)?.acr || '';
       return `<div class="map ${x.status === 'running' ? 'on' : ''}"><small>Karte ${esc(x.pos)}${x.map ? ' · ' + esc(x.map) : ''}</small>
         <span class="num">${x.r ? esc(x.r[0]) + ' : ' + esc(x.r[1]) : x.status === 'running' ? 'läuft' : x.status === 'finished' ? 'Sieg ' + esc(wn) : '–'}</span></div>`;
     }).join('')}</div>
-    <div class="lower">
-      <div class="kf"><h3 style="font-size:20px">Killfeed${g?.map ? ' · ' + esc(g.map) : ''}</h3>
-        ${k === null ? `<p class="note">Für dieses Match ist kein Live-Ereignis-Feed verfügbar. PandaScore liefert Kill-Ereignisse nur mit einem Live-Abo; Spielstand und Karten oben kommen weiterhin aus der REST-API.</p>`
-        : !k?.length ? `<p class="note">Warte auf Ereignisse …</p>`
-        : `<ol>${k.map((e,i) => `<li class="${i === 0 ? 'new' : ''}"><span class="${e.kSide === 'ct' ? 'ct' : 'tt'}">${esc(e.killer)}</span>
-            <span class="w">${esc(e.w)}</span>${e.hs ? '<span class="hs">HS</span>' : ''}<span class="${e.kSide === 'ct' ? 'tt' : 'ct'}">${esc(e.victim)}</span></li>`).join('')}</ol>`}
-      </div>
-      <div class="info">
-        <p><strong>Phase:</strong> ${esc(m.stage || '–')}</p>
-        <p><strong>Liga:</strong> ${esc(m.league || '–')}</p>
-        ${m.stream ? `<p><a href="${esc(m.stream)}" target="_blank" rel="noopener">Stream extern öffnen</a></p>` : ''}
-        <button class="pri" data-tree="${esc(m.tid)}">Turnierbaum anzeigen</button>
-        ${S.mode === 'demo' ? '<p class="note">Demo: fiktive Teams und Spieler, Ereignisse simuliert.</p>' : ''}
-      </div>
-    </div></article>`;
+    <div class="tools">
+      <button class="tog" data-act="stats" aria-pressed="${cfg.stats}">Spielerstatistik</button>
+      <button class="tog" data-act="stream" aria-pressed="${cfg.smode !== 'off'}">Stream</button>
+      <button data-act="tree" data-tid="${esc(m.tid ?? '')}">Turnierbaum</button>
+    </div>
+    <div id="live"></div>
+  </article>`;
+  renderLive();
 }
+function liveBar(m, L){
+  const ai = L.teams.map(aliveN), sideOf = i => L.teams[i]?.side || (i ? 't' : 'ct');
+  const dots = (i, r) => `<div class="alive ${sideOf(i)} ${r ? 'r' : ''}">${r ? `<b>${ai[i] ?? '–'}</b>` : ''}${[0,1,2,3,4].map(k => `<i class="${k < (ai[i] ?? 0) ? 'on' : ''}"></i>`).join('')}${r ? '' : `<b>${ai[i] ?? '–'}</b>`}</div>`;
+  return `<div class="rb">${dots(0)}<div class="clock ${L.bomb ? 'bomb' : ''}"><span class="num" data-clock>${L.tl != null ? clockOf(L) : '–:––'}</span>
+    <small>${L.round ? 'Runde ' + esc(L.round) : ''}${L.bomb ? ' · Bombe liegt' : ''}</small></div>${dots(1, true)}</div>`;
+}
+function statTable(t, T, side){
+  const ps = (T?.players || []).slice().sort((a,b) => b.k - a.k || a.d - b.d);
+  return `<div><h3><span class="${side === 'ct' ? 'ct' : 'tt'}">${esc(t.name)}</span><small class="note">${side === 'ct' ? 'CT' : 'T'}</small></h3>
+    <table><thead><tr><th>Spieler</th><th>K</th><th>D</th><th>A</th><th>+/−</th></tr></thead><tbody>${ps.map(p =>
+    `<tr class="${p.alive ? '' : 'dead'}"><td>${esc(p.name)}${p.alive && p.hp != null ? `<span class="hp" title="${esc(p.hp)} HP"><i style="width:${Math.max(0, Math.min(100, p.hp))}%"></i></span>` : ''}</td>
+      <td>${esc(p.k)}</td><td>${esc(p.d)}</td><td>${esc(p.a)}</td><td>${p.k - p.d > 0 ? '+' : ''}${esc(p.k - p.d)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+async function rosterBox(m){
+  const box = $('live'); if (!box) return;
+  const rs = await Promise.all(m.teams.map(roster));
+  if (S.sel !== m.id || !$('rost')) return;
+  $('rost').innerHTML = m.teams.map((t, i) => `<div><h3>${esc(t.name)}</h3><table><thead><tr><th>Spieler</th><th>K</th><th>D</th><th>A</th></tr></thead><tbody>${
+    (rs[i].length ? rs[i] : ['–']).map(n => `<tr><td>${esc(n)}</td><td>–</td><td>–</td><td>–</td></tr>`).join('')}</tbody></table></div>`).join('');
+}
+function renderLive(){
+  if (cfg.view === 'mini') renderMini();
+  const box = $('live'), m = S.matches.find(x => x.id === S.sel);
+  if (!box || !m) return;
+  const L = S.live[m.id];
+  if (L?.teams?.some(Boolean)){
+    box.innerHTML = liveBar(m, L)
+      + (cfg.stats ? `<div class="stats">${m.teams.map((t, i) => statTable(t, L.teams[i], L.teams[i]?.side || (i ? 't' : 'ct'))).join('')}</div>` : '')
+      + (L.kills?.length ? `<div class="kf"><h3>Killfeed</h3><ol>${L.kills.slice(0, 6).map((e, i) => `<li class="${i === 0 ? 'new' : ''}"><span class="${e.side === 'ct' ? 'ct' : 'tt'}">${esc(e.killer)}</span>
+          <span class="w">${esc(e.w)}</span>${e.hs ? '<span class="hs">HS</span>' : ''}<span class="${e.side === 'ct' ? 'tt' : 'ct'}">${esc(e.victim)}</span></li>`).join('')}</ol></div>` : '')
+      + (S.mode === 'demo' ? `<div class="hint">Demo: fiktive Teams und Spieler, Ereignisse simuliert.</div>` : '');
+    return;
+  }
+  const why = S.liveDenied
+    ? 'Kills pro Spieler, lebende Spieler und Rundenzeit liefert PandaScore nur mit dem kostenpflichtigen Live-Abo. Dein Gratis-Plan zeigt Serien- und Kartenstand. Sobald der Token das Live-Recht hat, erscheint hier alles automatisch.'
+    : 'Verbinde mit dem Live-Kanal …';
+  box.innerHTML = `<div class="hint">${esc(why)}</div>` + (cfg.stats ? `<div class="stats" id="rost"></div>` : '');
+  if (cfg.stats) rosterBox(m);
+}
+
+/* ---------- Kompakt ---------- */
+function renderMini(){
+  if (!S.matches.length){ $('mini').innerHTML = `<div class="empty">Gerade läuft kein Match.</div>`; return; }
+  $('mini').innerHTML = S.matches.map(m => {
+    const g = curMap(m), L = S.live[m.id], ai = L?.teams?.map(aliveN);
+    return `<button class="mrow" data-id="${esc(m.id)}">
+      <div class="ev"><span>${esc(m.event || m.league)} · ${esc(stageTxt(m))}</span><span>${g ? `<span class="live-pill">LIVE</span> K${esc(g.pos)}${g.map ? ' ' + esc(g.map) : ''}` : ''}</span></div>
+      <div class="mline"><div class="tn">${badge(m.teams[0], 's')}<span>${esc(m.teams[0].name)}</span></div>
+        <div class="num">${esc(m.score[0])}${g?.r ? `<small> (${esc(g.r[0])})</small>` : ''} : ${g?.r ? `<small>(${esc(g.r[1])}) </small>` : ''}${esc(m.score[1])}</div>
+        <div class="tn r"><span>${esc(m.teams[1].name)}</span>${badge(m.teams[1], 's')}</div></div>
+      ${L?.teams?.some(Boolean) ? `<div class="minfo"><span>Leben: <b>${ai[0] ?? '–'} gegen ${ai[1] ?? '–'}</b></span><span>Runde ${esc(L.round ?? '–')} · <b data-clock="${esc(m.id)}">${L.tl != null ? clockOf(L) : '–'}</b>${L.bomb ? ' · Bombe' : ''}</span></div>` : ''}
+    </button>`;
+  }).join('');
+}
+
+/* ---------- Spielplan ---------- */
 function renderUp(){
-  if (!S.upcoming.length){ $('upcoming').innerHTML = `<div class="empty">Keine anstehenden Matches gefunden.</div>`; return; }
-  $('upcoming').innerHTML = `<table><thead><tr><th>Beginn</th><th>Match</th><th class="hide">Turnier</th></tr></thead><tbody>${
-    S.upcoming.map(m => `<tr><td class="t">${esc(fmtT(m.begin))}</td><td>${esc(m.teams[0].name)} – ${esc(m.teams[1].name)}</td><td class="hide">${esc(m.event || m.league)} · ${esc(m.name)}</td></tr>`).join('')}</tbody></table>`;
+  const ms = S.upcoming.filter(m => m.begin);
+  if (!ms.length){ $('upcoming').innerHTML = `<div class="empty">Keine anstehenden Matches gefunden.</div>`; return; }
+  let html = '', day = '';
+  ms.forEach((m, i) => {
+    const dl = dayLabel(m.begin);
+    if (dl !== day){ html += (day ? '</div>' : '') + `<div class="day">${esc(dl)}</div><div class="ul">`; day = dl; }
+    const tbd = m.teams.every(t => t.name === 'TBD'), soon = new Date(m.begin) - Date.now() < 3600e3;
+    html += `<div class="ui ${soon ? 'soon' : ''}"><div class="tm">${esc(hm(m.begin))}</div>
+      <div><div class="vs">${tbd ? '<span>Teams noch offen</span>' : `<span>${badge(m.teams[0], 's')}${esc(m.teams[0].name)}</span><span class="note">gegen</span><span>${badge(m.teams[1], 's')}${esc(m.teams[1].name)}</span>`}</div>
+        <div class="meta">${esc(m.event || m.league)} · ${esc(stageTxt(m))} · Bo${esc(m.bo || '?')}</div></div>
+      <div class="cd">${esc(until(m.begin))}</div></div>`;
+  });
+  $('upcoming').innerHTML = html + '</div>';
 }
+
+/* ---------- Status & Gesamt ---------- */
 function renderStatus(){
   document.body.classList.toggle('demo', S.mode === 'demo');
-  const t = S.updated ? S.updated.toLocaleTimeString('de-DE') : '–';
-  $('status').innerHTML = `<span class="dot"></span>${S.mode === 'live' ? 'Live-Daten von PandaScore' : 'Demo-Modus (simulierte Daten)'} · ${S.matches.length} laufend · Stand ${esc(t)}${S.err ? ` · <span class="err">${esc(S.err)}</span>` : ''}${S.mode === 'demo' ? ' · <a href="#" id="goSet" style="color:var(--ct);font-weight:600">Live-Daten einschalten</a>' : ''}`;
-  $('goSet')?.addEventListener('click', e => { e.preventDefault(); $('btnSet').click(); });
+  const t = S.updated ? S.updated.toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'}) : '–';
+  $('status').innerHTML = `<span class="dot"></span><span>${S.mode === 'live' ? 'Live' : 'Demo (fiktive Daten)'} · ${S.matches.length} ${S.matches.length === 1 ? 'Match läuft' : 'Matches laufen'} · Stand ${esc(t)}</span>${S.err ? `<span class="err">${esc(S.err)}</span>` : ''}<button id="btnRefresh" title="Jetzt aktualisieren">↻</button>`;
 }
+function render(){
+  if (!S.matches.some(m => m.id === S.sel)) S.sel = S.matches[0]?.id ?? null;
+  document.body.classList.toggle('mini', cfg.view === 'mini');
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === cfg.view));
+  renderStatus(); renderUp();
+  if (cfg.view === 'mini'){ renderMini(); S.matches.forEach(m => m.id === S.sel && connectLive(m)); return; }
+  renderList(); renderBoard(); renderStreams();
+  const m = S.matches.find(x => x.id === S.sel); if (m) connectLive(m);
+}
+
 /* ---------- Streams ---------- */
 const HOST = location.hostname;
 function embedOf(url, muted){
@@ -364,109 +562,135 @@ function embedOf(url, muted){
   if (h === 'player.twitch.tv' || h === 'twitch.tv'){
     const ch = u.searchParams.get('channel') || u.pathname.split('/').filter(Boolean)[0];
     if (!ch) return {src:'', why:'Kein Twitch-Kanal erkannt'};
-    if (!HOST) return {src:'', why:'Twitch erlaubt die Einbettung nur auf einer Webseite mit Adresse, nicht in einer lokal geöffneten Datei.'};
-    return {src:`https://player.twitch.tv/?channel=${encodeURIComponent(ch)}&parent=${encodeURIComponent(HOST)}&muted=${muted}`, name:'twitch.tv/' + ch};
+    if (!HOST) return {src:'', why:'Twitch lässt sich nur auf einer Webseite einbetten, nicht in einer lokalen Datei.'};
+    return {src:`https://player.twitch.tv/?channel=${encodeURIComponent(ch)}&parent=${encodeURIComponent(HOST)}&muted=${muted}`};
   }
   if (h === 'youtube.com' || h === 'youtu.be' || h === 'youtube-nocookie.com'){
-    const p = u.pathname.split('/').filter(Boolean);
-    let id = h === 'youtu.be' ? p[0] : u.searchParams.get('v') || (['embed','live'].includes(p[0]) && p[1] !== 'live_stream' ? p[1] : '');
-    const mu = muted ? '&mute=1' : '';
-    if (id) return {src:`https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1${mu}`, name:'YouTube'};
+    const p = u.pathname.split('/').filter(Boolean), mu = muted ? '&mute=1' : '';
+    const id = h === 'youtu.be' ? p[0] : u.searchParams.get('v') || (['embed','live'].includes(p[0]) && p[1] !== 'live_stream' ? p[1] : '');
+    if (id) return {src:`https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1${mu}`};
     const cid = p[0] === 'channel' ? p[1] : u.searchParams.get('channel');
-    if (cid) return {src:`https://www.youtube.com/embed/live_stream?channel=${encodeURIComponent(cid)}&autoplay=1${mu}`, name:'YouTube'};
-    return {src:'', why:'YouTube-Kanal per @Name lässt sich nicht einbetten; bitte Video- oder Kanal-ID-Link verwenden.'};
+    if (cid) return {src:`https://www.youtube.com/embed/live_stream?channel=${encodeURIComponent(cid)}&autoplay=1${mu}`};
+    return {src:'', why:'Diesen YouTube-Link kann man nicht einbetten.'};
   }
   if (h === 'kick.com' || h === 'player.kick.com'){
     const ch = u.pathname.split('/').filter(Boolean)[0];
-    if (ch) return {src:`https://player.kick.com/${encodeURIComponent(ch)}?muted=${muted}`, name:'kick.com/' + ch};
+    if (ch) return {src:`https://player.kick.com/${encodeURIComponent(ch)}?muted=${muted}`};
   }
   return {src:'', why:'Diese Plattform lässt sich nicht einbetten.'};
 }
-function streamList(){
-  if (cfg.smode === 'single'){
-    const m = S.matches.find(x => x.id === S.sel);
-    const opts = (m?.streams || []).map(x => ({...x, title:`${m.teams[0].acr} – ${m.teams[1].acr}`}))
-      .concat(cfg.extra.map(u => ({url:u, lang:'', title:'Eigener Stream', extra:true})));
-    const pick = opts.find(o => o.url === cfg.lang) || opts.find(o => !o.extra) || opts[0];
-    return {opts, items:pick ? [pick] : []};
-  }
-  const items = S.matches.filter(m => m.streams.length && !S.multiOff.has(m.id))
-    .map(m => ({...m.streams[0], title:`${m.teams[0].acr} – ${m.teams[1].acr}`}))
-    .concat(cfg.extra.map(u => ({url:u, lang:'', title:'Eigener Stream', extra:true})));
-  const seen = new Set();
-  return {items:items.filter(i => !seen.has(i.url) && seen.add(i.url)).slice(0, 6)};
+function streamOptions(){
+  const m = S.matches.find(x => x.id === S.sel);
+  const own = (m?.streams || []).map(x => ({url:x.url, label:`${m.teams[0].acr} – ${m.teams[1].acr}${x.lang ? ' · ' + x.lang.toUpperCase() : ''}${x.main ? ' · Haupt' : ''}`}));
+  const extra = cfg.extra.map(u => ({url:u, label:'Eigener: ' + u.replace(/^https?:\/\/(www\.)?/, ''), extra:true}));
+  const all = S.matches.filter(x => x.streams.length).length > 1 ? [{url:'*all', label:'Alle laufenden Matches nebeneinander'}] : [];
+  return [...own, ...extra, ...all];
 }
 function renderStreams(){
-  document.querySelectorAll('[data-sm]').forEach(b => b.setAttribute('aria-pressed', b.dataset.sm === cfg.smode));
   const on = cfg.smode !== 'off';
-  $('sAdd').hidden = !on; $('sLang').hidden = cfg.smode !== 'single'; $('sChips').hidden = cfg.smode !== 'multi';
-  const {opts, items} = on ? streamList() : {items:[]};
-  if (cfg.smode === 'single'){
-    const lk = JSON.stringify(opts.map(o => o.url)) + cfg.lang;
-    if (lk !== S.lKey){ S.lKey = lk;
-      $('sLang').innerHTML = opts.map(o => `<option value="${esc(o.url)}" ${items[0]?.url === o.url ? 'selected' : ''}>${esc(o.title)}${o.lang ? ' · ' + esc(o.lang.toUpperCase()) : ''}${o.main ? ' · Haupt' : ''}</option>`).join('');
-      $('sLang').hidden = opts.length < 2; }
-  }
-  if (cfg.smode === 'multi'){
-    const ck = S.matches.map(m => m.id + ':' + m.streams.length + ':' + S.multiOff.has(m.id)).join();
-    if (ck !== S.cKey){ S.cKey = ck;
-      $('sChips').innerHTML = S.matches.filter(m => m.streams.length).map(m => `<button class="chip" data-mid="${esc(m.id)}" aria-pressed="${!S.multiOff.has(m.id)}">${esc(m.teams[0].acr)} – ${esc(m.teams[1].acr)}</button>`).join(''); }
-  }
-  const note = !on ? '' : S.mode === 'demo' && !cfg.extra.length ? 'Im Demo-Modus gibt es keine Turnier-Streams. Füge oben einen Twitch-Kanal oder YouTube-Link hinzu, oder schalte Live-Daten ein.'
-    : !items.length ? 'Für die laufenden Matches meldet die API keine Streams. Du kannst oben einen eigenen hinzufügen.'
-    : cfg.smode === 'multi' ? 'Nebeneinander starten alle Streams stumm; Ton im jeweiligen Player einschalten.' : '';
+  $('streamBox').hidden = !on;
+  if (!on){ if (S.pKey){ $('players').innerHTML = ''; S.pKey = ''; } return; }
+  const opts = streamOptions();
+  let pick = opts.find(o => o.url === cfg.pick) || opts[0];
+  const oKey = opts.map(o => o.url).join('|') + '#' + (pick?.url || '');
+  if (oKey !== S.oKey){ S.oKey = oKey;
+    $('sPick').innerHTML = opts.map(o => `<option value="${esc(o.url)}" ${o === pick ? 'selected' : ''}>${esc(o.label)}</option>`).join('');
+    $('sPick').hidden = !opts.length; }
+  let items = [];
+  if (pick?.url === '*all') items = S.matches.filter(x => x.streams.length).map(x => ({url:x.streams[0].url, title:`${x.teams[0].acr} – ${x.teams[1].acr}`})).slice(0, 6);
+  else if (pick) items = [{url:pick.url, title:pick.label, extra:pick.extra}];
+  const note = S.mode === 'demo' && !cfg.extra.length ? 'Im Demo-Modus gibt es keine Turnier-Streams. Trag oben einen Twitch-Kanal ein (z. B. eslcs).'
+    : !items.length ? 'Für dieses Match meldet die API keinen Stream. Du kannst oben einen eigenen Kanal eintragen.' : '';
   $('sNote').hidden = !note; $('sNote').textContent = note;
-  const muted = cfg.smode === 'multi';
-  const key = cfg.smode + '|' + items.map(i => i.url).join('|');
+  const muted = items.length > 1;
+  const key = items.map(i => i.url).join('|');
   if (key === S.pKey) return; S.pKey = key;
-  $('players').className = 'players' + (cfg.smode === 'single' ? ' one' : '');
+  $('players').className = 'players' + (items.length > 1 ? '' : ' one');
   $('players').innerHTML = items.map(i => { const e = embedOf(i.url, muted);
     return `<div class="pl"><div class="vid">${e.src ? `<iframe src="${esc(e.src)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen title="${esc(i.title)}"></iframe>`
       : `<div class="nov"><div>${esc(e.why)}<br><a href="${esc(i.url)}" target="_blank" rel="noopener">Stream extern öffnen</a></div></div>`}</div>
-      <div class="cap"><span>${esc(i.title)}${i.lang ? ' · ' + esc(i.lang.toUpperCase()) : ''}</span><span><a href="${esc(i.url)}" target="_blank" rel="noopener">Extern</a>
-      ${i.extra ? ` <button data-rm="${esc(i.url)}">Entfernen</button>` : ''}</span></div></div>`; }).join('');
-}
-
-function render(){
-  if (!S.matches.some(m => m.id === S.sel)) S.sel = S.matches[0]?.id ?? null;
-  renderStatus(); renderList(); renderBoard(); renderUp(); renderStreams();
-  const m = S.matches.find(x => x.id === S.sel); if (m) connectFeed(m);
+      <div class="cap"><span>${esc(i.title)}</span><span><a href="${esc(i.url)}" target="_blank" rel="noopener">Extern</a>${i.extra ? ` <button data-rm="${esc(i.url)}">Entfernen</button>` : ''}</span></div></div>`; }).join('');
 }
 
 /* ---------- Turnierbaum ---------- */
+const ROUND_NAMES = ['Finale', 'Halbfinale', 'Viertelfinale', 'Achtelfinale'];
 async function openTree(tid){
-  tid ??= S.matches.find(x => x.id === S.sel)?.tid ?? S.upcoming[0]?.tid;
+  const cur = S.matches.find(x => x.id === S.sel) || S.upcoming[0];
+  tid = tid || cur?.tid;
   $('treeLayer').classList.add('open'); $('treeClose').focus();
-  if (tid == null){ $('tree').innerHTML = `<div class="empty">Kein Turnier ausgewählt.</div>`; return; }
-  $('tree').innerHTML = `<p class="note">Lade Turnierbaum …</p>`;
+  if (tid == null){ $('tree').innerHTML = `<div class="empty">Kein Turnier gefunden.</div>`; return; }
+  S.treeTid = tid;
+  stageSelect(cur, tid);
+  $('tree').innerHTML = `<p class="note">Lade …</p>`;
   let list;
   try { list = S.mode === 'demo' ? demo.bm : (await api(`/tournaments/${encodeURIComponent(tid)}/brackets?per_page=100`)).map(norm); }
-  catch (e){ $('tree').innerHTML = `<div class="empty">Turnierbaum nicht verfügbar: ${esc(e.message)}</div>`; return; }
-  if (!list.length){ $('tree').innerHTML = `<div class="empty">Dieses Turnier hat keinen K.-o.-Baum (z. B. Schweizer System oder Gruppenphase).</div>`; return; }
-  $('treeTitle').textContent = 'Turnierbaum · ' + (list[0].event || list[0].league || '') + ' ' + (list[0].stage || '');
+  catch (e){ $('tree').innerHTML = `<div class="empty">Turnierbaum nicht verfügbar (${esc(e.message)}).</div>`; return; }
+  if (S.treeTid !== tid) return;
+  if (!list.length){ $('tree').innerHTML = `<div class="empty">Für diese Phase gibt es noch keine Matches.</div>`; return; }
+  const stName = (S.stages.get(cur?.sid) || []).find(t => String(t.id) === String(tid))?.name || list[0].stage || '';
+  $('treeTitle').textContent = 'Turnierbaum · ' + (list[0].event || cur?.event || '') + (stName ? ' · ' + stName : '');
+  const mine = new Set((cur?.teams || []).map(t => t.id).filter(x => x != null));
+  const ids = new Set(list.map(m => m.id));
+  const legend = `<div class="legend"><span><i style="background:var(--live)"></i>läuft gerade</span>${mine.size ? `<span><i style="background:color-mix(in srgb,var(--ct) 40%,var(--panel))"></i>Teams deines Matches</span>` : ''}<span><b>fett</b> = Sieger</span></div>`;
+  if (list.some(m => m.prev.some(p => ids.has(p)))) $('tree').innerHTML = legend + bracketHtml(list, mine);
+  else if (list.some(m => m.round)) $('tree').innerHTML = legend + swissHtml(list, mine);
+  else $('tree').innerHTML = legend + `<div class="sect"><div class="cols"><div class="col">${list.sort((a,b) => new Date(a.begin) - new Date(b.begin)).map(m => bmCard(m, mine)).join('')}</div></div></div>`;
+}
+async function stageSelect(cur, tid){
+  const sel = $('treeStage');
+  if (S.mode === 'demo' || !cur?.sid){ sel.hidden = true; return; }
+  if (!S.stages.has(cur.sid)){
+    try { S.stages.set(cur.sid, (await api(`/tournaments?filter[serie_id]=${encodeURIComponent(cur.sid)}&per_page=50`))
+      .sort((a,b) => new Date(a.begin_at) - new Date(b.begin_at)).map(t => ({id:t.id, name:t.name}))); }
+    catch { S.stages.set(cur.sid, []); }
+  }
+  const st = S.stages.get(cur.sid);
+  sel.innerHTML = st.map(t => `<option value="${esc(t.id)}" ${String(t.id) === String(tid) ? 'selected' : ''}>${esc(t.name)}</option>`).join('');
+  sel.hidden = st.length < 2;
+}
+function bracketHtml(list, mine){
   const by = new Map(list.map(m => [m.id, m])), memo = new Map();
   const depth = m => { if (memo.has(m.id)) return memo.get(m.id); memo.set(m.id, 0);
     const d = m.prev.filter(p => by.has(p)).reduce((a, p) => Math.max(a, depth(by.get(p)) + 1), 0); memo.set(m.id, d); return d; };
-  const groups = [['Upper Bracket / Hauptrunde', list.filter(m => !/lower/i.test(m.name))], ['Lower Bracket', list.filter(m => /lower/i.test(m.name))]].filter(g => g[1].length);
-  $('tree').innerHTML = groups.map(([label, ms]) => {
+  const third = /3rd|third|platz 3/i;
+  const groups = [['Upper Bracket', list.filter(m => !/lower/i.test(m.name) && !third.test(m.name))], ['Lower Bracket', list.filter(m => /lower/i.test(m.name))], ['Spiel um Platz 3', list.filter(m => third.test(m.name))]].filter(g => g[1].length);
+  return groups.map(([label, ms]) => {
     const cols = []; ms.forEach(m => (cols[depth(m)] ||= []).push(m));
     const filled = cols.filter(Boolean);
-    return `<div class="sect">${groups.length > 1 ? `<h3>${esc(label)}</h3>` : ''}<div class="cols">${filled.map((c, i) =>
-      `<div class="col"><h4>${i === filled.length - 1 && label.startsWith('Upper') ? 'Finale' : 'Runde ' + (i + 1)}</h4>${c.map(bmCard).join('')}</div>`).join('')}</div></div>`;
+    const name = i => label.startsWith('Upper') ? (ROUND_NAMES[filled.length - 1 - i] || 'Runde ' + (i + 1)) : label.startsWith('Spiel') ? '' : 'Runde ' + (i + 1);
+    return `<div class="sect">${groups.length > 1 ? `<h3>${esc(label)}</h3>` : ''}<div class="cols tr">${filled.map((c, i) =>
+      `<div class="col"><h4>${esc(name(i))}</h4>${c.sort((a,b) => a.name.localeCompare(b.name, 'de', {numeric:true})).map(m => bmCard(m, mine)).join('')}</div>`).join('')}</div></div>`;
   }).join('');
 }
-function bmCard(m){
-  const done = m.status === 'finished', w = done ? (m.score[0] > m.score[1] ? 0 : 1) : -1;
-  return `<div class="bm ${m.status === 'running' ? 'on' : ''}">${m.teams.map((t, i) =>
+function swissHtml(list, mine){
+  const rounds = [...new Set(list.map(m => m.round).filter(Boolean))].sort((a,b) => a - b);
+  const rec = new Map();
+  for (const m of list){
+    if (m.status !== 'finished') continue;
+    const w = m.winner != null ? m.teams.findIndex(t => t.id === m.winner) : (m.score[0] === m.score[1] ? -1 : m.score[0] > m.score[1] ? 0 : 1);
+    if (w < 0) continue;
+    m.teams.forEach((t, i) => { if (t.id == null) return; const r = rec.get(t.id) || {t, w:0, l:0}; i === w ? r.w++ : r.l++; rec.set(t.id, r); });
+  }
+  const st = [...rec.values()].sort((a,b) => b.w - a.w || a.l - b.l || a.t.name.localeCompare(b.t.name));
+  const table = st.length ? `<div class="sect"><h3>Bilanz (Siege–Niederlagen)</h3><table class="stand"><thead><tr><th>Team</th><th>S</th><th>N</th><th>Status</th></tr></thead><tbody>${
+    st.map(r => `<tr class="${r.w >= 3 ? 'q' : r.l >= 3 ? 'x' : ''}"><td>${esc(r.t.name)}</td><td class="n">${r.w}</td><td class="n">${r.l}</td><td>${r.w >= 3 ? 'weiter' : r.l >= 3 ? 'ausgeschieden' : 'spielt noch'}</td></tr>`).join('')}</tbody></table>
+    <p class="note" style="margin-top:6px">Schweizer System: 3 Siege = weiter, 3 Niederlagen = raus.</p></div>` : '';
+  return table + `<div class="sect"><h3>Runden</h3><div class="cols">${rounds.map(r =>
+    `<div class="col" style="justify-content:flex-start"><h4>Runde ${r}</h4>${list.filter(m => m.round === r).sort((a,b) => new Date(a.begin) - new Date(b.begin)).map(m => bmCard(m, mine)).join('')}</div>`).join('')}</div></div>`;
+}
+function bmCard(m, mine){
+  const done = m.status === 'finished';
+  const w = done ? (m.winner != null ? m.teams.findIndex(t => t.id === m.winner) : m.score[0] > m.score[1] ? 0 : 1) : -1;
+  const me = m.teams.some(t => t.id != null && mine.has(t.id));
+  return `<div class="bm ${m.status === 'running' ? 'on' : ''} ${me ? 'me' : ''}">${m.teams.map((t, i) =>
     `<div class="${w === i ? 'win' : w >= 0 ? 'lo' : ''}"><span>${esc(t.name)}</span><span class="num">${m.status === 'not_started' ? '' : esc(m.score[i])}</span></div>`).join('')}
-    <small>${esc(m.name)}${m.status === 'running' ? ' · LIVE' : m.begin && !done ? ' · ' + esc(fmtT(m.begin)) : ''}</small></div>`;
+    <small>${m.status === 'running' ? '<span class="live-pill">LIVE</span>' : done ? 'beendet' : m.begin ? esc(fmtT(m.begin)) : 'Termin offen'}${m.bo ? ' · Bo' + esc(m.bo) : ''}</small></div>`;
 }
 
 /* ---------- Ablauf ---------- */
 async function refresh(){
-  const wantLive = !cfg.demo && (cfg.token || (cfg.base && cfg.base !== DEF.base));
   S.err = '';
-  if (wantLive){
+  if (!cfg.demo){
     try { await loadLive(); S.mode = 'live'; }
     catch (e){ S.err = 'Live-Abruf fehlgeschlagen (' + e.message + '), zeige Demo'; S.mode = 'demo'; loadDemo(); }
   } else { S.mode = 'demo'; loadDemo(); }
@@ -476,43 +700,51 @@ function schedule(){
   clearInterval(S.timer);
   let last = Date.now();
   S.timer = setInterval(() => {
-    const wantLive = !cfg.demo && (cfg.token || (cfg.base && cfg.base !== DEF.base));
-    if (wantLive && Date.now() - last >= Number(cfg.int) * 1000){ last = Date.now(); refresh(); return; }
-    if (S.mode === 'demo'){ demoTick(); loadDemo(); render(); }
-  }, 2500);
+    if (S.mode === 'live' && Date.now() - last >= Number(cfg.int) * 1000){ last = Date.now(); refresh(); return; }
+    if (S.mode === 'demo'){ demoTick(); loadDemo(); render(); return; }
+    document.querySelectorAll('[data-clock]').forEach(el => { const id = el.dataset.clock || S.sel, L = S.live[id]; if (L?.tl != null) el.textContent = clockOf(L); });
+  }, 1000);
 }
 
-$('list').addEventListener('click', e => { const c = e.target.closest('.card'); if (!c) return;
-  S.sel = S.matches.find(m => String(m.id) === c.dataset.id)?.id ?? null; render(); });
-$('board').addEventListener('click', e => { const b = e.target.closest('[data-tree]'); if (b) openTree(b.dataset.tree === '' ? null : b.dataset.tree); });
+/* ---------- Bedienung ---------- */
+document.addEventListener('click', e => {
+  const t = e.target;
+  const card = t.closest('#list .card, #mini .mrow');
+  if (card){ S.sel = S.matches.find(m => String(m.id) === card.dataset.id)?.id ?? null;
+    if (card.classList.contains('mrow')){ cfg.view = 'full'; save(); }
+    S.oKey = ''; render(); if (card.classList.contains('mrow')) window.scrollTo({top:0}); return; }
+  const act = t.closest('[data-act]')?.dataset.act;
+  if (act === 'stats'){ cfg.stats = !cfg.stats; save(); renderBoard(); return; }
+  if (act === 'stream'){ cfg.smode = cfg.smode === 'off' ? 'match' : 'off'; save(); renderBoard(); renderStreams(); if (cfg.smode !== 'off') $('streamBox').scrollIntoView({behavior:'smooth', block:'nearest'}); return; }
+  if (act === 'tree'){ openTree(t.closest('[data-act]').dataset.tid || null); return; }
+  const v = t.closest('[data-view]')?.dataset.view;
+  if (v){ cfg.view = v; save(); render(); return; }
+  if (t.closest('#btnRefresh')){ refresh(); return; }
+  const rm = t.closest('[data-rm]')?.dataset.rm;
+  if (rm){ cfg.extra = cfg.extra.filter(u => u !== rm); if (cfg.pick === rm) cfg.pick = ''; save(); S.oKey = ''; renderStreams(); }
+});
 $('btnTree').addEventListener('click', () => openTree());
-$('btnRefresh').addEventListener('click', async () => { await refresh(); schedule(); });
 $('treeClose').addEventListener('click', () => $('treeLayer').classList.remove('open'));
+$('treeStage').addEventListener('change', e => openTree(e.target.value));
 $('btnSet').addEventListener('click', () => {
-  $('fToken').value = cfg.token; $('fBase').value = cfg.base; $('fTier').value = cfg.tier; $('fInt').value = cfg.int; $('setErr').textContent = '';
-  $('setLayer').classList.add('open'); $('fToken').focus(); });
+  $('fBase').value = cfg.base; $('fTier').value = cfg.tier; $('fInt').value = cfg.int; $('fDemo').checked = !!cfg.demo; $('setErr').textContent = '';
+  $('setLayer').classList.add('open'); $('fTier').focus(); });
 $('setClose').addEventListener('click', () => $('setLayer').classList.remove('open'));
-$('setDemo').addEventListener('click', async () => { cfg.demo = true; save(); $('setLayer').classList.remove('open'); await refresh(); schedule(); });
 $('setForm').addEventListener('submit', async e => {
   e.preventDefault();
-  cfg = {...cfg, token:$('fToken').value.trim(), base:$('fBase').value.trim() || DEF.base, tier:$('fTier').value, int:$('fInt').value, demo:false};
-  save(); await refresh();
+  cfg = {...cfg, base:$('fBase').value.trim() || PROXY, tier:$('fTier').value, int:$('fInt').value, demo:$('fDemo').checked};
+  tmpDemo = false;
+  save(); S.liveDenied = false; S.wsFor = null; S.live = {}; await refresh();
   if (S.err){ $('setErr').textContent = S.err; } else $('setLayer').classList.remove('open');
   schedule();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.layer.open').forEach(l => l.classList.remove('open')); });
-
-document.querySelector('.seg').addEventListener('click', e => { const b = e.target.closest('[data-sm]'); if (!b) return;
-  cfg.smode = b.dataset.sm; save(); S.lKey = S.cKey = ''; renderStreams(); });
-$('sLang').addEventListener('change', e => { cfg.lang = e.target.value; save(); renderStreams(); });
-$('sChips').addEventListener('click', e => { const c = e.target.closest('[data-mid]'); if (!c) return;
-  const id = S.matches.find(m => String(m.id) === c.dataset.mid)?.id; S.multiOff.has(id) ? S.multiOff.delete(id) : S.multiOff.add(id); renderStreams(); });
+$('sPick').addEventListener('change', e => { cfg.pick = e.target.value; save(); renderStreams(); });
 $('sAdd').addEventListener('submit', e => { e.preventDefault(); let v = $('sUrl').value.trim(); if (!v) return;
   if (!/^https?:\/\//i.test(v)) v = 'https://twitch.tv/' + v.replace(/^@/, '');
-  if (!cfg.extra.includes(v)) cfg.extra.push(v); if (cfg.smode === 'single') cfg.lang = v;
-  save(); $('sUrl').value = ''; S.lKey = ''; renderStreams(); });
-$('players').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return;
-  cfg.extra = cfg.extra.filter(u => u !== b.dataset.rm); if (cfg.lang === b.dataset.rm) cfg.lang = ''; save(); S.lKey = ''; renderStreams(); });
+  if (!cfg.extra.includes(v)) cfg.extra.push(v); cfg.pick = v;
+  save(); $('sUrl').value = ''; S.oKey = ''; renderStreams(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.mode === 'live') refresh(); });
 
 refresh().then(schedule);
 }
