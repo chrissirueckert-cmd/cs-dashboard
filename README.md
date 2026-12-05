@@ -2,9 +2,9 @@
 
 Live-Übersicht für Counter-Strike-Turniere. Eine HTML-Datei (`index.html`) ohne Build-Schritt, dazu ein kleiner Proxy (`worker.js`) bei Cloudflare.
 
-**Seite:** https://chrissirueckert-cmd.github.io/cs-dashboard/
-**Handy, kompakt:** https://chrissirueckert-cmd.github.io/cs-dashboard/?ansicht=kompakt
-**Demo mit Fantasie-Daten:** https://chrissirueckert-cmd.github.io/cs-dashboard/?demo=1 (wird nicht gespeichert)
+- **Seite:** https://chrissirueckert-cmd.github.io/cs-dashboard/
+- **Handy, kompakt:** https://chrissirueckert-cmd.github.io/cs-dashboard/?ansicht=kompakt
+- **Demo mit Fantasie-Daten:** https://chrissirueckert-cmd.github.io/cs-dashboard/?demo=1 (wird nicht gespeichert)
 
 ## Funktionen
 - **Übersicht:** laufende Matches (Filter: große Turniere), Serien- und Kartenstand, Teamlogos
