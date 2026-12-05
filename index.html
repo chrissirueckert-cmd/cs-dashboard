@@ -234,13 +234,15 @@ footer{font-size:13px;color:var(--mute);padding-bottom:36px}footer a{color:inher
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PROXY = 'https://cs-proxy.chrissi-rueckert.workers.dev';
-const DEF = {base:PROXY, tier:'sa', int:'30', demo:false, view:'full', smode:'off', pick:'', extra:[]};
+const DEF = {base:PROXY, tier:'sa', int:'30', demo:false, view:'full', smode:'auto', pick:'', extra:[], sv:2};
 let cfg = {...DEF};
 try { cfg = {...DEF, ...JSON.parse(localStorage.getItem('csdash') || '{}')}; } catch {}
 // Altlasten: Token nie mehr im Browser halten, direkte API-Adresse auf den Proxy umstellen.
 delete cfg.token; delete cfg.lang; delete cfg.stats;
 if (!cfg.base || /api\.pandascore\.co/.test(cfg.base)) cfg.base = PROXY;
-if (!['off','match','all'].includes(cfg.smode)) cfg.smode = 'off';
+// Stream-Modus: auto = an, sobald ein laufendes Match einen Stream hat; match = immer an; off = vom Nutzer ausgeschaltet.
+if ((cfg.sv || 0) < 2){ cfg.smode = 'auto'; cfg.sv = 2; }
+if (!['auto','match','off'].includes(cfg.smode)) cfg.smode = 'auto';
 const qs = new URLSearchParams(location.search);
 if (/kompakt|mini/i.test(qs.get('ansicht') || '')) cfg.view = 'mini';
 // ?demo=1 gilt nur für diesen Aufruf und wird nicht gespeichert.
@@ -501,7 +503,7 @@ function renderBoard(){
         <span class="num">${x.r ? esc(x.r[0]) + ' : ' + esc(x.r[1]) : x.status === 'running' ? 'läuft' : x.status === 'finished' ? 'Sieg ' + esc(wn) : '–'}</span></div>`;
     }).join('')}</div>
     <div class="tools">
-      <button class="tog" data-act="stream" aria-pressed="${cfg.smode !== 'off'}">Stream</button>
+      <button class="tog" data-act="stream" aria-pressed="${streamsOn()}">Stream</button>
       <button data-act="tree" data-tid="${esc(m.tid ?? '')}">Turnierbaum</button>
     </div>
     <div id="live"></div>
@@ -620,10 +622,12 @@ function streamOptions(){
   const all = S.matches.filter(x => x.streams.length).length > 1 ? [{url:'*all', label:'Alle laufenden Matches nebeneinander'}] : [];
   return [...own, ...extra, ...all];
 }
+const liveStreams = () => S.mode === 'live' && S.matches.some(m => m.streams.length);
+const streamsOn = () => cfg.smode === 'match' || (cfg.smode === 'auto' && liveStreams());
 function renderStreams(){
-  const on = cfg.smode !== 'off';
+  const on = streamsOn();
   $('streamBox').hidden = !on;
-  if (!on){ if (S.pKey){ $('players').innerHTML = ''; S.pKey = ''; } return; }
+  if (!on){ if ($('players').firstChild) $('players').innerHTML = ''; S.pKey = ''; return; }
   const opts = streamOptions();
   let pick = opts.find(o => o.url === cfg.pick) || opts[0];
   const oKey = opts.map(o => o.url).join('|') + '#' + (pick?.url || '');
@@ -636,7 +640,8 @@ function renderStreams(){
   const note = S.mode === 'demo' && !cfg.extra.length ? 'Im Demo-Modus gibt es keine Turnier-Streams. Trag oben einen Twitch-Kanal ein (z. B. eslcs).'
     : !items.length ? 'Für dieses Match meldet die API keinen Stream. Du kannst oben einen eigenen Kanal eintragen.' : '';
   $('sNote').hidden = !note; $('sNote').textContent = note;
-  const muted = items.length > 1;
+  // Automatisch gestartete Streams laufen stumm an, sonst blockiert der Browser das Autoplay.
+  const muted = items.length > 1 || cfg.smode === 'auto';
   const key = items.map(i => i.url).join('|');
   if (key === S.pKey) return; S.pKey = key;
   $('players').className = 'players' + (items.length > 1 ? '' : ' one');
@@ -737,7 +742,8 @@ function bmCard(m, mine){
 async function refresh(){
   S.err = '';
   if (!cfg.demo){
-    try { await loadLive(); S.mode = 'live'; try { await loadStakes(); } catch {} }
+    try { await loadLive(); S.mode = 'live';
+      if (!liveStreams() && cfg.smode === 'off'){ cfg.smode = 'auto'; save(); } try { await loadStakes(); } catch {} }
     catch (e){ S.err = 'Live-Abruf fehlgeschlagen (' + e.message + '), zeige Demo'; S.mode = 'demo'; loadDemo(); }
   } else { S.mode = 'demo'; loadDemo(); S.stakes = stakesFor(demo.bm); }
   S.updated = new Date(); render();
@@ -760,7 +766,7 @@ document.addEventListener('click', e => {
     if (card.classList.contains('mrow')){ cfg.view = 'full'; save(); }
     S.oKey = ''; render(); if (card.classList.contains('mrow')) window.scrollTo({top:0}); return; }
   const act = t.closest('[data-act]')?.dataset.act;
-  if (act === 'stream'){ cfg.smode = cfg.smode === 'off' ? 'match' : 'off'; save(); renderBoard(); renderStreams(); if (cfg.smode !== 'off') $('streamBox').scrollIntoView({behavior:'smooth', block:'nearest'}); return; }
+  if (act === 'stream'){ cfg.smode = streamsOn() ? 'off' : liveStreams() ? 'auto' : 'match'; save(); S.pKey = ''; renderBoard(); renderStreams(); if (streamsOn()) $('streamBox').scrollIntoView({behavior:'smooth', block:'nearest'}); return; }
   if (act === 'tree'){ openTree(t.closest('[data-act]').dataset.tid || null); return; }
   const v = t.closest('[data-view]')?.dataset.view;
   if (v){ cfg.view = v; save(); render(); return; }
