@@ -1,39 +1,37 @@
 # CS Turnier-Live – Dashboard
 
-Eine HTML-Datei (`index.html`) ohne Build-Schritt. Optional gibt es einen Proxy (`worker.js`).
+Live-Übersicht für Counter-Strike-Turniere. Eine HTML-Datei (`index.html`) ohne Build-Schritt, dazu ein kleiner Proxy (`worker.js`) bei Cloudflare.
+
+**Seite:** https://chrissirueckert-cmd.github.io/cs-dashboard/
+**Handy, kompakt:** https://chrissirueckert-cmd.github.io/cs-dashboard/?ansicht=kompakt
+**Demo mit Fantasie-Daten:** https://chrissirueckert-cmd.github.io/cs-dashboard/?demo=1 (wird nicht gespeichert)
 
 ## Funktionen
-- Laufende CS2-Matches (Filter: Tier S+A = Majors und große Turniere), Serienstand, Karten
-- Killfeed: über den PandaScore-Live-WebSocket (nur mit Live-Abo), sonst ein Hinweis; im Demo-Modus simuliert
-- Button **Turnierbaum**: K.-o.-Baum des Turniers (`/tournaments/{id}/brackets`), getrennt nach Upper und Lower Bracket
-- Streams: aus, einzeln (mit Sprachauswahl) oder nebeneinander (bis 6, stumm gestartet); eigene Twitch-, YouTube- oder Kick-Links hinzufügbar
-- Anstehende Matches, automatische Aktualisierung (15/30/60 s)
-- Ohne Token: Demo-Modus mit fiktiven Teams
+- **Übersicht:** laufende Matches (Filter: große Turniere), Serien- und Kartenstand, Teamlogos
+- **Kompakt:** ein Match pro Zeile, für das Handy
+- **Wer spielt wann:** Spielplan nach Tagen, mit Uhrzeit und Countdown
+- **Turnierbaum:** Swiss-Stages als Runden-Spalten mit Bilanz-Tabelle, Playoffs als Baum (Viertelfinale bis Finale, Spiel um Platz 3). Phase oben auswählbar.
+- **Spielerstatistik:** K/D/A und +/− pro Spieler, lebende Spieler, Rundenzeit, Bombe, Killfeed – nur mit PandaScore-Live-Abo, sonst Aufstellung der Teams
+- **Stream:** offizieller Stream des Matches (Sprache wählbar), alle Matches nebeneinander oder eigener Twitch-/YouTube-/Kick-Kanal
 
-## 1. API-Token holen
-Konto anlegen auf https://pandascore.co → Dashboard → API-Token kopieren (kostenloser Plan reicht für Matches und Brackets).
+## Datenquelle und Proxy
+Die PandaScore-API erlaubt keine direkten Abrufe aus dem Browser (CORS). Deshalb läuft alles über den Cloudflare Worker `cs-proxy`:
+- Adresse: `https://cs-proxy.chrissi-rueckert.workers.dev` (in `index.html` als Standard eingebaut)
+- Das API-Token liegt dort als Secret `PANDASCORE_TOKEN`, nie im Browser
+- Der Worker lässt nur lesende Abfragen durch und reicht den Live-WebSocket (`/ws/matches/{id}`) weiter
 
-## 2. Online stellen (damit es auch auf dem Handy läuft)
-**Variante A: Netlify Drop (am schnellsten)**
-1. https://app.netlify.com/drop öffnen
-2. Den Ordner `cs-dashboard` hineinziehen → du bekommst eine URL `https://….netlify.app`
-3. Auf dem Handy öffnen → Einstellungen → Token eintragen → „Speichern und laden“
-4. Optional: im Browser „Zum Startbildschirm hinzufügen“
+Token wechseln: Cloudflare → Workers & Pages → `cs-proxy` → Settings → Variables and Secrets → `PANDASCORE_TOKEN` bearbeiten.
 
-**Variante B: GitHub Pages**
-Repository anlegen, `index.html` hochladen, Settings → Pages → Branch `main` → URL `https://<name>.github.io/<repo>/`.
+## Was der kostenlose Plan liefert
+| Daten | Gratis („Fixtures Only“) | Live-Abo |
+|---|---|---|
+| Laufende und kommende Matches, Serienstand, Streams | ja | ja |
+| Turnierbaum, Phasen, Team-Kader | ja | ja |
+| Kartenname, Rundenstand pro Karte | nein | ja |
+| Kills pro Spieler, lebende Spieler, Rundenzeit, Killfeed | nein (`4003 Unsufficient permission`) | ja |
 
-## 3. Wenn „Live-Abruf fehlgeschlagen“ erscheint (CORS oder Token-Schutz)
-Den Proxy `worker.js` nutzen:
-1. https://dash.cloudflare.com → Workers & Pages → Worker erstellen → Code aus `worker.js` einfügen → Deploy
-2. Settings → Variables and Secrets → Secret `PANDASCORE_TOKEN` = dein Token
-3. Im Dashboard unter Einstellungen: API-Adresse = Worker-URL, Token-Feld leer lassen
-
-Vorteil: Das Token steht dann nirgends im Browser. Wer nur selbst die Seite nutzt, kann auch ohne Proxy arbeiten; das Token liegt dann im localStorage des eigenen Browsers.
+Mit Live-Abo schaltet sich die Spielerstatistik automatisch ein. Das Format der Live-Daten wird vorsichtig ausgewertet; es konnte ohne Abo nicht gegen echte Daten getestet werden.
 
 ## Grenzen
-- Twitch-Streams lassen sich nur einbetten, wenn die Seite über eine Webadresse läuft (Netlify, GitHub Pages), nicht als lokal geöffnete Datei. Twitch verlangt den Domainnamen im Parameter `parent`. Ohne Adresse zeigt die Seite einen Link zum externen Öffnen.
-- Der Killfeed braucht ein kostenpflichtiges PandaScore-Live-Abo. Die Nachrichtenstruktur wird defensiv ausgewertet (`type: "kill"`); sie konnte von hier aus nicht gegen einen echten Feed getestet werden.
-- Rundenstände pro Karte liefert der kostenlose Plan nicht. Angezeigt werden dann Serienstand und Kartensieger.
-- Schweizer-System-Phasen (Major Stage 1–3) haben keinen K.-o.-Baum. Der Turnierbaum zeigt sie als „kein K.-o.-Baum“.
-- Rate-Limit im kostenlosen Plan beachten. Mit 30 s Intervall fallen etwa 240 Anfragen pro Stunde an.
+- Twitch bettet nur auf einer Webadresse ein, nicht in einer lokal geöffneten Datei.
+- Rate-Limit Gratis-Plan: 1000 Anfragen pro Stunde. Bei 30 s Intervall fallen etwa 240 pro Stunde an, der Proxy cacht 15 s.
