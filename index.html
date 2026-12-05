@@ -87,13 +87,14 @@ header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-cont
 .ct{color:var(--ct);font-weight:600}.tt{color:var(--t);font-weight:600}
 .hint{padding:10px 14px;font-size:14px;color:var(--mute);border-bottom:1px solid var(--line)}
 /* Streams */
-#streamBox{margin-top:12px}
-.stool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+#streamBox{margin:0 0 26px}
+.shead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:8px}.shead h2{display:flex;gap:8px;align-items:center}
+.stool{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .stool select,.stool input{min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
 .addf{display:flex;gap:6px;flex:1 1 240px;max-width:380px}.addf input{flex:1}
-.players{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+.players{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr))}
 .players.one{grid-template-columns:minmax(0,1fr)}
-.pl{background:#000;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.pl{background:#000;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);overflow:hidden;border:1px solid var(--line)}
 .pl .vid{position:relative;aspect-ratio:16/9}.pl iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .pl .cap{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 10px;background:var(--panel);font-size:14px}
 .pl .cap a{color:var(--ct)}.pl .cap button{min-height:30px;padding:0 10px;font-size:13px}
@@ -134,16 +135,25 @@ body.mini #mini{display:flex}body.mini #full{display:none}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-bottom:12px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
 .sect{margin-bottom:22px}.sect>h3{margin-bottom:8px}
-.cols{display:flex;gap:26px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity}
-.col{flex:0 0 210px;display:flex;flex-direction:column;justify-content:space-around;gap:10px;scroll-snap-align:start;position:relative;padding-top:24px}
-.col h4{position:absolute;top:0;left:0;margin:0;font:700 13px Barlow,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
-.bm{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:14px}
-.tr .col+.col .bm::before{content:"";position:absolute;left:-27px;top:50%;width:26px;border-top:2px solid var(--line)}
-.bm.on{border-color:var(--live);box-shadow:0 0 0 1px var(--live)}
+.cols{display:flex;gap:32px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
+.col{flex:0 0 236px;display:flex;flex-direction:column;justify-content:space-around;gap:14px;scroll-snap-align:start;position:relative;padding-top:34px}
+.col h4{position:absolute;top:0;left:0;right:0;margin:0;font:700 14px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;
+ background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:4px 10px;text-align:center}
+.col.fin h4{background:var(--t);border-color:var(--t);color:#1b1d1f}
+.col.fin .bm{border:2px solid var(--t)}
+.grp{font:700 13px "Barlow Condensed",sans-serif;color:var(--mute);letter-spacing:.05em;margin:6px 0 -6px;display:flex;align-items:center;gap:8px}
+.grp::after{content:"";flex:1;border-top:1px dashed var(--line)}
+.grp.e{color:var(--live)}.grp.a{color:var(--ok)}
+.bm{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;font-size:14px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tr .col+.col .bm::before{content:"";position:absolute;left:-17px;top:50%;width:16px;border-top:2px solid var(--line)}
+.tr .col:not(:last-child) .bm::after{content:"";position:absolute;right:-17px;top:50%;width:16px;border-top:2px solid var(--line)}
+.bm.on{border-color:var(--live);box-shadow:0 0 0 2px color-mix(in srgb,var(--live) 35%,transparent)}
 .bm.me{background:color-mix(in srgb,var(--ct) 14%,var(--panel))}
-.bm div{display:flex;justify-content:space-between;padding:4px 9px;gap:8px}.bm div+div{border-top:1px solid var(--line)}
-.bm .win{font-weight:700}.bm .lo{color:var(--mute)}
-.bm small{display:block;padding:2px 9px 4px;color:var(--mute);font-size:12px;border-top:1px solid var(--line)}
+.bm .bt{display:flex;align-items:center;padding:6px 10px;gap:8px}.bm .bt+.bt{border-top:1px solid var(--line)}
+.bm .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bm .sc{font-size:18px;min-width:16px;text-align:right;font-variant-numeric:tabular-nums}
+.bm .win{font-weight:700;box-shadow:inset 3px 0 0 var(--ok)}.bm .win .sc{color:var(--ok)}.bm .lo{color:var(--mute)}.bm .lo .badge{opacity:.55}
+.bm small{display:block;padding:4px 10px 6px;color:var(--mute);font-size:12px;border-top:1px solid var(--line);background:var(--panel2);border-radius:0 0 10px 10px}
 .stand{width:100%;max-width:520px;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;font-size:15px}
 .stand th,.stand td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}.stand th{font-size:12px;color:var(--mute)}
 .stand td.n{text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
@@ -180,18 +190,20 @@ footer{font-size:13px;color:var(--mute);padding-bottom:36px}footer a{color:inher
   <nav class="list" id="list" aria-label="Laufende Matches"></nav>
   <div>
     <section id="board" aria-live="polite"></section>
-    <section id="streamBox" hidden>
-      <div class="stool">
-        <select id="sPick" aria-label="Stream auswählen"></select>
-        <form class="addf" id="sAdd"><input id="sUrl" placeholder="Twitch-Kanal oder Link" aria-label="Eigenen Stream hinzufügen" autocomplete="off"><button type="submit">+</button></form>
-      </div>
-      <p class="note" id="sNote" hidden></p>
-      <div class="players" id="players"></div>
-    </section>
   </div>
 </main>
 
 <section id="mini" aria-label="Kompakte Ansicht"></section>
+
+<section id="streamBox" hidden aria-label="Stream">
+  <div class="shead"><h2><span class="live-pill">LIVE</span> Stream</h2>
+    <div class="stool">
+      <select id="sPick" aria-label="Stream auswählen"></select>
+      <form class="addf" id="sAdd"><input id="sUrl" placeholder="Twitch-Kanal oder Link" aria-label="Eigenen Stream hinzufügen" autocomplete="off"><button type="submit">+</button></form>
+    </div></div>
+  <p class="note" id="sNote" hidden></p>
+  <div class="players" id="players"></div>
+</section>
 
 <section class="up">
   <h2>Wer spielt wann</h2>
@@ -234,15 +246,14 @@ footer{font-size:13px;color:var(--mute);padding-bottom:36px}footer a{color:inher
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PROXY = 'https://cs-proxy.chrissi-rueckert.workers.dev';
-const DEF = {base:PROXY, tier:'sa', int:'30', demo:false, view:'full', smode:'auto', pick:'', extra:[], sv:2};
+const DEF = {base:PROXY, tier:'sa', int:'30', demo:false, view:'full', pick:'', extra:[]};
 let cfg = {...DEF};
 try { cfg = {...DEF, ...JSON.parse(localStorage.getItem('csdash') || '{}')}; } catch {}
 // Altlasten: Token nie mehr im Browser halten, direkte API-Adresse auf den Proxy umstellen.
 delete cfg.token; delete cfg.lang; delete cfg.stats;
 if (!cfg.base || /api\.pandascore\.co/.test(cfg.base)) cfg.base = PROXY;
 // Stream-Modus: auto = an, sobald ein laufendes Match einen Stream hat; match = immer an; off = vom Nutzer ausgeschaltet.
-if ((cfg.sv || 0) < 2){ cfg.smode = 'auto'; cfg.sv = 2; }
-if (!['auto','match','off'].includes(cfg.smode)) cfg.smode = 'auto';
+delete cfg.smode; delete cfg.sv;
 const qs = new URLSearchParams(location.search);
 if (/kompakt|mini/i.test(qs.get('ansicht') || '')) cfg.view = 'mini';
 // ?demo=1 gilt nur für diesen Aufruf und wird nicht gespeichert.
@@ -503,7 +514,7 @@ function renderBoard(){
         <span class="num">${x.r ? esc(x.r[0]) + ' : ' + esc(x.r[1]) : x.status === 'running' ? 'läuft' : x.status === 'finished' ? 'Sieg ' + esc(wn) : '–'}</span></div>`;
     }).join('')}</div>
     <div class="tools">
-      <button class="tog" data-act="stream" aria-pressed="${streamsOn()}">Stream</button>
+      ${streamsOn() ? '<button class="tog" data-act="stream" aria-pressed="true">Zum Stream</button>' : '<button disabled title="Für dieses Match läuft gerade kein Stream">Kein Stream</button>'}
       <button data-act="tree" data-tid="${esc(m.tid ?? '')}">Turnierbaum</button>
     </div>
     <div id="live"></div>
@@ -514,8 +525,7 @@ function centerScore(m){
   const g = curMap(m), r = mapScore(m), need = Math.floor(m.bo / 2) + 1;
   const mapTxt = g ? `Karte ${esc(g.pos)}${g.map ? ' · ' + esc(g.map) : ''}` : '';
   if (!r) return `<div class="big num">${esc(m.score[0])}<span class="sep">:</span>${esc(m.score[1])}</div>
-    <div class="bo">Maps · Best of ${esc(m.bo)}${mapTxt ? ' · ' + mapTxt + ' läuft' : ''}</div>
-    <div class="bo" style="font-size:12px">Rundenstand der Karte: nicht im Gratis-Plan</div>`;
+    <div class="bo">Maps · Best of ${esc(m.bo)}${mapTxt ? ' · ' + mapTxt + ' läuft' : ''}</div>`;
   // CS2 (MR12): 13 Runden gewinnen die Karte, also Mappunkt bei 12. Verlängerung: je 3 Runden pro Hälfte.
   const mp = r.findIndex((x, i) => x > r[1 - i] && (x === 12 || (x > 12 && (x - 12) % 3 === 0)));
   const flag = mp < 0 ? '' : `<div class="flags"><span class="stake elim">${m.score[mp] === need - 1 ? 'Matchpunkt' : 'Mappunkt'} ${esc(m.teams[mp].name)}</span></div>`;
@@ -585,7 +595,7 @@ function render(){
   document.body.classList.toggle('mini', cfg.view === 'mini');
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === cfg.view));
   renderStatus(); renderUp();
-  if (cfg.view === 'mini'){ renderMini(); S.matches.forEach(m => m.id === S.sel && connectLive(m)); return; }
+  if (cfg.view === 'mini'){ renderMini(); renderStreams(); S.matches.forEach(m => m.id === S.sel && connectLive(m)); return; }
   renderList(); renderBoard(); renderStreams();
   const m = S.matches.find(x => x.id === S.sel); if (m) connectLive(m);
 }
@@ -616,14 +626,16 @@ function embedOf(url, muted){
   return {src:'', why:'Diese Plattform lässt sich nicht einbetten.'};
 }
 function streamOptions(){
-  const m = S.matches.find(x => x.id === S.sel);
+  // Gewähltes Match, sonst das erste laufende Match mit Stream; Hauptstream zuerst.
+  const sel = S.matches.find(x => x.id === S.sel), m = sel?.streams.length ? sel : S.matches.find(x => x.streams.length) || sel;
+  if (m) m.streams.sort((a, b) => !!b.main - !!a.main);
   const own = (m?.streams || []).map(x => ({url:x.url, label:`${m.teams[0].acr} – ${m.teams[1].acr}${x.lang ? ' · ' + x.lang.toUpperCase() : ''}${x.main ? ' · Haupt' : ''}`}));
   const extra = cfg.extra.map(u => ({url:u, label:'Eigener: ' + u.replace(/^https?:\/\/(www\.)?/, ''), extra:true}));
   const all = S.matches.filter(x => x.streams.length).length > 1 ? [{url:'*all', label:'Alle laufenden Matches nebeneinander'}] : [];
   return [...own, ...extra, ...all];
 }
 const liveStreams = () => S.mode === 'live' && S.matches.some(m => m.streams.length);
-const streamsOn = () => cfg.smode === 'match' || (cfg.smode === 'auto' && liveStreams());
+const streamsOn = () => liveStreams() || (S.mode === 'demo' && cfg.extra.length > 0);
 function renderStreams(){
   const on = streamsOn();
   $('streamBox').hidden = !on;
@@ -640,8 +652,8 @@ function renderStreams(){
   const note = S.mode === 'demo' && !cfg.extra.length ? 'Im Demo-Modus gibt es keine Turnier-Streams. Trag oben einen Twitch-Kanal ein (z. B. eslcs).'
     : !items.length ? 'Für dieses Match meldet die API keinen Stream. Du kannst oben einen eigenen Kanal eintragen.' : '';
   $('sNote').hidden = !note; $('sNote').textContent = note;
-  // Automatisch gestartete Streams laufen stumm an, sonst blockiert der Browser das Autoplay.
-  const muted = items.length > 1 || cfg.smode === 'auto';
+  // Streams starten von selbst; Browser erlauben Autoplay nur stumm. Ton im Player einschalten.
+  const muted = true;
   const key = items.map(i => i.url).join('|');
   if (key === S.pKey) return; S.pKey = key;
   $('players').className = 'players' + (items.length > 1 ? '' : ' one');
@@ -708,9 +720,9 @@ function bracketHtml(list, mine){
   return groups.map(([label, ms]) => {
     const cols = []; ms.forEach(m => (cols[depth(m)] ||= []).push(m));
     const filled = cols.filter(Boolean);
-    const name = i => label.startsWith('Upper') ? (ROUND_NAMES[filled.length - 1 - i] || 'Runde ' + (i + 1)) : label.startsWith('Spiel') ? '' : 'Runde ' + (i + 1);
+    const name = i => label.startsWith('Upper') ? (ROUND_NAMES[filled.length - 1 - i] || 'Runde ' + (i + 1)) : label.startsWith('Spiel') ? 'Platz 3' : 'Runde ' + (i + 1);
     return `<div class="sect">${groups.length > 1 ? `<h3>${esc(label)}</h3>` : ''}<div class="cols tr">${filled.map((c, i) =>
-      `<div class="col"><h4>${esc(name(i))}</h4>${c.sort((a,b) => a.name.localeCompare(b.name, 'de', {numeric:true})).map(m => bmCard(m, mine)).join('')}</div>`).join('')}</div></div>`;
+      `<div class="col ${label.startsWith('Upper') && i === filled.length - 1 ? 'fin' : ''}"><h4>${esc(name(i))}</h4>${c.sort((a,b) => a.name.localeCompare(b.name, 'de', {numeric:true})).map(m => bmCard(m, mine)).join('')}</div>`).join('')}</div></div>`;
   }).join('');
 }
 function swissHtml(list, mine){
@@ -724,17 +736,33 @@ function swissHtml(list, mine){
   }
   const st = [...rec.values()].sort((a,b) => b.w - a.w || a.l - b.l || a.t.name.localeCompare(b.t.name));
   const table = st.length ? `<div class="sect"><h3>Bilanz (Siege–Niederlagen)</h3><table class="stand"><thead><tr><th>Team</th><th>S</th><th>N</th><th>Status</th></tr></thead><tbody>${
-    st.map(r => `<tr class="${r.w >= 3 ? 'q' : r.l >= 3 ? 'x' : ''}"><td>${esc(r.t.name)}</td><td class="n">${r.w}</td><td class="n">${r.l}</td><td>${r.w >= 3 ? 'weiter' : r.l >= 3 ? 'ausgeschieden' : 'spielt noch'}</td></tr>`).join('')}</tbody></table>
+    st.map(r => `<tr class="${r.w >= 3 ? 'q' : r.l >= 3 ? 'x' : ''}"><td>${esc(r.t.name)}</td><td class="n">${r.w}</td><td class="n">${r.l}</td><td>${r.w >= 3 ? '<span class="stake adv">weiter</span>' : r.l >= 3 ? '<span class="stake elim">raus</span>' : '<span class="stake info">spielt noch</span>'}</td></tr>`).join('')}</tbody></table>
     <p class="note" style="margin-top:6px">Schweizer System: 3 Siege = weiter, 3 Niederlagen = raus.</p></div>` : '';
+  // Bilanz eines Teams vor einer Runde, damit die Spiele wie bei Swiss üblich nach 1–0, 0–1 … gruppiert stehen.
+  const recBefore = (id, r) => { const o = {w:0, l:0}; if (id == null) return null;
+    for (const x of list){ if (x.status !== 'finished' || !x.round || x.round >= r) continue;
+      const i = x.teams.findIndex(t => t.id === id); if (i < 0) continue;
+      const w = x.winner != null ? x.teams.findIndex(t => t.id === x.winner) : x.score[0] === x.score[1] ? -1 : x.score[0] > x.score[1] ? 0 : 1;
+      if (w >= 0) i === w ? o.w++ : o.l++; }
+    return o; };
+  const col = r => { const g = new Map();
+    for (const m of list.filter(x => x.round === r)){
+      const rc = m.teams.map(t => recBefore(t.id, r)).find(Boolean);
+      const k = rc ? rc.w + '–' + rc.l : r === 1 ? '0–0' : 'offen';
+      (g.get(k) || g.set(k, []).get(k)).push(m); }
+    return [...g].sort((a, b) => (a[0] === 'offen') - (b[0] === 'offen') || b[0].localeCompare(a[0])).map(([k, ms]) => {
+      const [w, l] = k.split('–').map(Number), cls = l === 2 && w === 2 ? 'e' : l === 2 ? 'e' : w === 2 ? 'a' : '';
+      const sub = k === 'offen' ? 'Teams offen' : w === 2 && l === 2 ? k + ' · Entscheidung' : l === 2 ? k + ' · Elimination' : w === 2 ? k + ' · Aufstieg' : k;
+      return `<div class="grp ${cls}">${esc(sub)}</div>` + ms.sort((a,b) => new Date(a.begin) - new Date(b.begin)).map(m => bmCard(m, mine)).join(''); }).join(''); };
   return table + `<div class="sect"><h3>Runden</h3><div class="cols">${rounds.map(r =>
-    `<div class="col" style="justify-content:flex-start"><h4>Runde ${r}</h4>${list.filter(m => m.round === r).sort((a,b) => new Date(a.begin) - new Date(b.begin)).map(m => bmCard(m, mine)).join('')}</div>`).join('')}</div></div>`;
+    `<div class="col" style="justify-content:flex-start"><h4>Runde ${r}</h4>${col(r)}</div>`).join('')}</div></div>`;
 }
 function bmCard(m, mine){
   const done = m.status === 'finished';
   const w = done ? (m.winner != null ? m.teams.findIndex(t => t.id === m.winner) : m.score[0] > m.score[1] ? 0 : 1) : -1;
   const me = m.teams.some(t => t.id != null && mine.has(t.id));
   return `<div class="bm ${m.status === 'running' ? 'on' : ''} ${me ? 'me' : ''}">${m.teams.map((t, i) =>
-    `<div class="${w === i ? 'win' : w >= 0 ? 'lo' : ''}"><span>${esc(t.name)}</span><span class="num">${m.status === 'not_started' ? '' : esc(m.score[i])}</span></div>`).join('')}
+    `<div class="bt ${w === i ? 'win' : w >= 0 ? 'lo' : ''}">${badge(t, 's')}<span class="nm">${esc(t.name)}</span><span class="num sc">${m.status === 'not_started' ? '' : esc(m.score[i])}</span></div>`).join('')}
     <small>${m.status === 'running' ? '<span class="live-pill">LIVE</span>' : done ? 'beendet' : m.begin ? esc(fmtT(m.begin)) : 'Termin offen'}${m.bo ? ' · Bo' + esc(m.bo) : ''}${(st => st ? `<br><span class="stake ${st.cls}">${esc(st.txt)}</span>` : '')(S.treeStakes.get(m.id))}</small></div>`;
 }
 
@@ -743,7 +771,7 @@ async function refresh(){
   S.err = '';
   if (!cfg.demo){
     try { await loadLive(); S.mode = 'live';
-      if (!liveStreams() && cfg.smode === 'off'){ cfg.smode = 'auto'; save(); } try { await loadStakes(); } catch {} }
+      try { await loadStakes(); } catch {} }
     catch (e){ S.err = 'Live-Abruf fehlgeschlagen (' + e.message + '), zeige Demo'; S.mode = 'demo'; loadDemo(); }
   } else { S.mode = 'demo'; loadDemo(); S.stakes = stakesFor(demo.bm); }
   S.updated = new Date(); render();
@@ -766,7 +794,7 @@ document.addEventListener('click', e => {
     if (card.classList.contains('mrow')){ cfg.view = 'full'; save(); }
     S.oKey = ''; render(); if (card.classList.contains('mrow')) window.scrollTo({top:0}); return; }
   const act = t.closest('[data-act]')?.dataset.act;
-  if (act === 'stream'){ cfg.smode = streamsOn() ? 'off' : liveStreams() ? 'auto' : 'match'; save(); S.pKey = ''; renderBoard(); renderStreams(); if (streamsOn()) $('streamBox').scrollIntoView({behavior:'smooth', block:'nearest'}); return; }
+  if (act === 'stream'){ $('streamBox').scrollIntoView({behavior:'smooth', block:'start'}); return; }
   if (act === 'tree'){ openTree(t.closest('[data-act]').dataset.tid || null); return; }
   const v = t.closest('[data-view]')?.dataset.view;
   if (v){ cfg.view = v; save(); render(); return; }
