@@ -64,6 +64,13 @@ header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-cont
 .maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:1px;background:var(--line);border-block:1px solid var(--line)}
 .map{background:var(--panel);padding:8px 12px}.map .num{font-size:20px}.map small{color:var(--mute);display:block;font-size:12px}
 .map.on{box-shadow:inset 0 3px 0 var(--live)}
+.stake{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:1px 7px;line-height:1.5;white-space:normal}
+.stake.elim{background:color-mix(in srgb,var(--live) 18%,transparent);color:var(--live)}
+.stake.adv{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+.stake.info{border:1px solid var(--line);color:var(--mute)}
+.mpts{text-align:center;margin-top:6px;font-size:15px;color:var(--mute)}.mpts b{color:var(--ink);font-size:20px;margin:0 4px}
+.flags{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.hot .ui .tm{font-size:16px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
 /* Rundenleiste */
 .rb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--panel2)}
@@ -73,16 +80,6 @@ header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-cont
 .alive b{font:700 26px "Barlow Condensed",sans-serif;margin:0 6px;font-variant-numeric:tabular-nums}
 .clock{text-align:center}.clock .num{font-size:34px;font-variant-numeric:tabular-nums}.clock small{display:block;color:var(--mute);font-size:12px}
 .clock.bomb .num{color:var(--live)}
-/* Spielerstatistik */
-.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border-bottom:1px solid var(--line)}
-.stats>div{padding:10px 14px}.stats>div+div{border-left:1px solid var(--line)}
-.stats table{width:100%;border-collapse:collapse;font-size:15px}
-.stats th{font-size:12px;color:var(--mute);font-weight:600;text-align:right;padding:4px 4px}.stats th:first-child{text-align:left}
-.stats td{padding:5px 4px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}.stats td:first-child{text-align:left;font-weight:600}
-.stats tr.dead td{color:var(--mute)}.stats tr.dead td:first-child{text-decoration:line-through}
-.stats .hp{display:inline-block;width:34px;height:6px;border-radius:3px;background:var(--line);margin-left:6px;vertical-align:middle;overflow:hidden}
-.stats .hp i{display:block;height:100%;background:var(--ok)}
-.stats h3{display:flex;gap:6px;align-items:center;margin-bottom:4px}
 .kf{padding:10px 14px}.kf ol{list-style:none;margin:6px 0 0;padding:0}
 .kf li{display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px dashed var(--line);font-size:14px;flex-wrap:wrap}
 .kf .w{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 6px}
@@ -159,7 +156,6 @@ footer{font-size:13px;color:var(--mute);padding-bottom:36px}footer a{color:inher
 
 @media(max-width:860px){#full{grid-template-columns:minmax(0,1fr)}.list{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.list .card{flex:0 0 76%;scroll-snap-align:start}}
 @media(max-width:640px){.badge{width:44px;height:44px;font-size:16px}.score{padding:14px 6px 10px}.team{font-size:15px}
- .stats{grid-template-columns:minmax(0,1fr)}.stats>div+div{border-left:0;border-top:1px solid var(--line)}
  .alive i{width:11px;height:18px}.alive b{font-size:22px;margin:0 3px}.clock .num{font-size:28px}
  header .acts{width:100%}header .acts .seg{flex:1}header .acts .seg button{flex:1}
  .ui{grid-template-columns:50px minmax(0,1fr)}.ui .cd{grid-column:2;text-align:left}}
@@ -238,11 +234,11 @@ footer{font-size:13px;color:var(--mute);padding-bottom:36px}footer a{color:inher
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PROXY = 'https://cs-proxy.chrissi-rueckert.workers.dev';
-const DEF = {base:PROXY, tier:'sa', int:'30', demo:false, view:'full', smode:'off', pick:'', extra:[], stats:true};
+const DEF = {base:PROXY, tier:'sa', int:'30', demo:false, view:'full', smode:'off', pick:'', extra:[]};
 let cfg = {...DEF};
 try { cfg = {...DEF, ...JSON.parse(localStorage.getItem('csdash') || '{}')}; } catch {}
 // Altlasten: Token nie mehr im Browser halten, direkte API-Adresse auf den Proxy umstellen.
-delete cfg.token; delete cfg.lang;
+delete cfg.token; delete cfg.lang; delete cfg.stats;
 if (!cfg.base || /api\.pandascore\.co/.test(cfg.base)) cfg.base = PROXY;
 if (!['off','match','all'].includes(cfg.smode)) cfg.smode = 'off';
 const qs = new URLSearchParams(location.search);
@@ -255,7 +251,7 @@ save();
 if (tmpDemo) cfg.demo = true;
 
 const S = {mode:'demo', matches:[], upcoming:[], sel:null, err:'', updated:null, timer:null,
-  live:{}, liveDenied:false, ws:null, wsEv:null, wsFor:null, rosters:new Map(), pKey:'', oKey:'', stages:new Map(), treeTid:null};
+  live:{}, liveDenied:false, ws:null, wsEv:null, wsFor:null, brk:new Map(), stakes:new Map(), treeStakes:new Map(), pKey:'', oKey:'', stages:new Map(), treeTid:null};
 
 /* ---------- API ---------- */
 const base = () => (cfg.base || PROXY).replace(/\/$/, '');
@@ -287,14 +283,57 @@ async function loadLive(){
   S.matches = run.map(norm).filter(m => tierOk(m.tier));
   S.upcoming = up.map(norm).filter(m => tierOk(m.tier)).slice(0, 24);
 }
-async function roster(team){
-  if (!team?.id) return [];
-  if (S.rosters.has(team.id)) return S.rosters.get(team.id);
-  S.rosters.set(team.id, []);
-  try { const t = await api('/teams/' + team.id); S.rosters.set(team.id, (t.players || []).filter(p => p.active !== false).map(p => p.name)); }
-  catch {}
-  return S.rosters.get(team.id);
+async function loadStakes(){
+  const tids = [...new Set([...S.matches, ...S.upcoming.slice(0, 12)].map(m => m.tid).filter(x => x != null))].slice(0, 4);
+  await Promise.all(tids.map(async tid => {
+    const c = S.brk.get(tid); if (c && Date.now() - c.at < 60e3) return;
+    try { S.brk.set(tid, {at:Date.now(), list:(await api(`/tournaments/${encodeURIComponent(tid)}/brackets?per_page=100`)).map(norm)}); }
+    catch { S.brk.set(tid, {at:Date.now(), list:[]}); }
+  }));
+  S.stakes = new Map();
+  for (const {list} of S.brk.values()) stakesFor(list).forEach((v, k) => S.stakes.set(k, v));
 }
+// Was steht auf dem Spiel? Swiss: 2 Niederlagen = Elimination, 2 Siege = Aufstieg. K.-o.: Verlierer raus.
+function stakesFor(list){
+  const out = new Map(), ids = new Set(list.map(m => m.id));
+  const winIdx = m => m.winner != null ? m.teams.findIndex(t => t.id === m.winner) : (m.score[0] === m.score[1] ? -1 : m.score[0] > m.score[1] ? 0 : 1);
+  const bracket = list.some(m => m.prev.some(p => ids.has(p)));
+  if (!bracket && list.some(m => m.round)){
+    for (const m of list){
+      if (m.status === 'finished' || !m.round) continue;
+      const rec = m.teams.map(t => {
+        if (t.id == null) return null;
+        const r = {w:0, l:0};
+        for (const x of list){
+          if (x.status !== 'finished' || !x.round || x.round >= m.round) continue;
+          const i = x.teams.findIndex(y => y.id === t.id), w = winIdx(x);
+          if (i < 0 || w < 0) continue; i === w ? r.w++ : r.l++;
+        }
+        return r;
+      });
+      if (rec.some(r => !r)){ if (m.round === 5) out.set(m.id, {cls:'elim', txt:'Entscheidungsspiel 2–2: Sieger weiter, Verlierer raus'}); continue; }
+      const el = rec.map(r => r.l === 2), up = rec.map(r => r.w === 2);
+      let st = null;
+      if (el[0] && el[1] && up[0] && up[1]) st = {cls:'elim', txt:'Entscheidungsspiel 2–2: Sieger weiter, Verlierer raus'};
+      else if (el[0] && el[1]) st = {cls:'elim', txt:'Elimination: Verlierer scheidet aus'};
+      else if (up[0] && up[1]) st = {cls:'adv', txt:'Um den Aufstieg: Sieger ist weiter'};
+      else if (el[0] || el[1]) st = {cls:'elim', txt:'Elimination für ' + m.teams[el[0] ? 0 : 1].name};
+      else if (up[0] || up[1]) st = {cls:'adv', txt:m.teams[up[0] ? 0 : 1].name + ' kann aufsteigen'};
+      if (st) out.set(m.id, st);
+    }
+  } else if (bracket){
+    const dbl = list.some(m => /lower/i.test(m.name));
+    for (const m of list){
+      if (m.status === 'finished') continue;
+      if (/3rd|third|platz 3/i.test(m.name)) out.set(m.id, {cls:'info', txt:'Spiel um Platz 3'});
+      else if (/grand final|großes finale/i.test(m.name)) out.set(m.id, {cls:'elim', txt:'Finale: Sieger gewinnt das Turnier'});
+      else if (!dbl || /lower/i.test(m.name)) out.set(m.id, {cls:'elim', txt:'K.-o.-Spiel: Verlierer scheidet aus'});
+      else out.set(m.id, {cls:'info', txt:'Verlierer geht ins Lower Bracket'});
+    }
+  }
+  return out;
+}
+const stakeTag = m => { const st = S.stakes.get(m.id); return st ? `<span class="stake ${st.cls}">${esc(st.txt)}</span>` : ''; };
 
 /* ---------- Live-Kanal (Spieler, Rundenzeit, Kills) – nur mit PandaScore-Live-Abo ---------- */
 const num = (...v) => v.find(x => typeof x === 'number' && isFinite(x));
@@ -326,7 +365,7 @@ function connectLive(m){
   try {
     S.ws = new WebSocket(wb);
     S.ws.onmessage = e => { let d; try { d = JSON.parse(e.data); } catch { return; }
-      const p = parseFrame(m, d); if (p){ S.live[m.id] = p; if (S.sel === m.id || cfg.view === 'mini') renderLive(); } };
+      const p = parseFrame(m, d); if (p){ S.live[m.id] = p; if (cfg.view === 'mini') renderMini(); else if (S.sel === m.id) renderBoard(); } };
     S.ws.onclose = deny;
     S.wsEv = new WebSocket(wb + '/events');
     S.wsEv.onmessage = e => { let d; try { d = JSON.parse(e.data); } catch { return; }
@@ -428,16 +467,20 @@ function until(iso){
 const curMap = m => m.games.find(g => g.status === 'running');
 const stageTxt = m => [m.stage, m.round ? 'Runde ' + m.round : (m.name && !/ vs /i.test(m.name) ? m.name : '')].filter(Boolean).join(' · ');
 const clockOf = L => { const s = Math.max(0, Math.round(L.tl - (Date.now() - L.at) / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const mapScore = m => { const g = curMap(m); if (g?.r) return g.r;
+  const L = S.live[m.id], a = L?.teams?.[0]?.score, b = L?.teams?.[1]?.score;
+  return typeof a === 'number' && typeof b === 'number' ? [a, b] : null; };
 const aliveN = T => T ? T.players.filter(p => p.alive).length : null;
 
 /* ---------- Übersicht ---------- */
 function renderList(){
   if (!S.matches.length){ $('list').innerHTML = `<div class="empty">Gerade läuft kein Match${cfg.tier === 'all' ? '' : ' in großen Turnieren'}.</div>`; return; }
   $('list').innerHTML = S.matches.map(m => {
-    const g = curMap(m);
+    const g = curMap(m), r = mapScore(m);
     return `<button class="card" data-id="${esc(m.id)}" aria-current="${m.id === S.sel}">
       <div class="ev">${esc(m.event || m.league)} · ${esc(stageTxt(m))}</div>
-      ${m.teams.map((t,i) => `<div class="row"><span>${badge(t, 's')}${esc(t.name)}</span><span class="num">${esc(m.score[i])}${g?.r ? ` <small class="note">(${esc(g.r[i])})</small>` : ''}</span></div>`).join('')}
+      ${m.teams.map((t,i) => `<div class="row"><span>${badge(t, 's')}${esc(t.name)}</span><span class="num">${r ? `${esc(r[i])} <small class="note">Maps ${esc(m.score[i])}</small>` : esc(m.score[i])}</span></div>`).join('')}
+      ${stakeTag(m)}
       <div class="ev">${g ? `<span class="live-pill">LIVE</span> Karte ${esc(g.pos)}${g.map ? ' · ' + esc(g.map) : ''}` : 'Best of ' + esc(m.bo)}</div></button>`;
   }).join('');
 }
@@ -446,10 +489,10 @@ function renderBoard(){
   if (!m){ $('board').innerHTML = S.matches.length ? '' : `<div class="empty">Sobald ein Match läuft, erscheint hier das Scoreboard. Unten steht, wer als Nächstes spielt.</div>`; return; }
   const maps = Array.from({length:Math.max(m.bo, m.games.length)}, (_, i) => m.games[i] || {pos:i+1, status:'not_started'});
   $('board').innerHTML = `<article class="board">
-    <div class="bhead"><div><strong>${esc(m.event || m.league)}</strong><div class="ev">${esc(stageTxt(m))}</div></div><span class="live-pill">LIVE</span></div>
+    <div class="bhead"><div><strong>${esc(m.event || m.league)}</strong><div class="ev">${esc(stageTxt(m))}</div>${stakeTag(m)}</div><span class="live-pill">LIVE</span></div>
     <div class="score">
       <div class="team ta">${badge(m.teams[0])}<span>${esc(m.teams[0].name)}</span></div>
-      <div><div class="big num">${esc(m.score[0])}<span class="sep">:</span>${esc(m.score[1])}</div><div class="bo">Karten · Best of ${esc(m.bo)}</div></div>
+      <div>${centerScore(m)}</div>
       <div class="team tb">${badge(m.teams[1])}<span>${esc(m.teams[1].name)}</span></div>
     </div>
     <div class="maps">${maps.map(x => {
@@ -458,7 +501,6 @@ function renderBoard(){
         <span class="num">${x.r ? esc(x.r[0]) + ' : ' + esc(x.r[1]) : x.status === 'running' ? 'läuft' : x.status === 'finished' ? 'Sieg ' + esc(wn) : '–'}</span></div>`;
     }).join('')}</div>
     <div class="tools">
-      <button class="tog" data-act="stats" aria-pressed="${cfg.stats}">Spielerstatistik</button>
       <button class="tog" data-act="stream" aria-pressed="${cfg.smode !== 'off'}">Stream</button>
       <button data-act="tree" data-tid="${esc(m.tid ?? '')}">Turnierbaum</button>
     </div>
@@ -466,56 +508,48 @@ function renderBoard(){
   </article>`;
   renderLive();
 }
+function centerScore(m){
+  const g = curMap(m), r = mapScore(m), need = Math.floor(m.bo / 2) + 1;
+  const mapTxt = g ? `Karte ${esc(g.pos)}${g.map ? ' · ' + esc(g.map) : ''}` : '';
+  if (!r) return `<div class="big num">${esc(m.score[0])}<span class="sep">:</span>${esc(m.score[1])}</div>
+    <div class="bo">Maps · Best of ${esc(m.bo)}${mapTxt ? ' · ' + mapTxt + ' läuft' : ''}</div>
+    <div class="bo" style="font-size:12px">Rundenstand der Karte: nicht im Gratis-Plan</div>`;
+  // CS2 (MR12): 13 Runden gewinnen die Karte, also Mappunkt bei 12. Verlängerung: je 3 Runden pro Hälfte.
+  const mp = r.findIndex((x, i) => x > r[1 - i] && (x === 12 || (x > 12 && (x - 12) % 3 === 0)));
+  const flag = mp < 0 ? '' : `<div class="flags"><span class="stake elim">${m.score[mp] === need - 1 ? 'Matchpunkt' : 'Mappunkt'} ${esc(m.teams[mp].name)}</span></div>`;
+  return `<div class="big num">${esc(r[0])}<span class="sep">:</span>${esc(r[1])}</div>
+    <div class="bo">Runden · ${mapTxt}</div>${flag}
+    <div class="mpts">Maps<b class="num">${esc(m.score[0])} : ${esc(m.score[1])}</b>Best of ${esc(m.bo)}</div>`;
+}
 function liveBar(m, L){
   const ai = L.teams.map(aliveN), sideOf = i => L.teams[i]?.side || (i ? 't' : 'ct');
   const dots = (i, r) => `<div class="alive ${sideOf(i)} ${r ? 'r' : ''}">${r ? `<b>${ai[i] ?? '–'}</b>` : ''}${[0,1,2,3,4].map(k => `<i class="${k < (ai[i] ?? 0) ? 'on' : ''}"></i>`).join('')}${r ? '' : `<b>${ai[i] ?? '–'}</b>`}</div>`;
   return `<div class="rb">${dots(0)}<div class="clock ${L.bomb ? 'bomb' : ''}"><span class="num" data-clock>${L.tl != null ? clockOf(L) : '–:––'}</span>
     <small>${L.round ? 'Runde ' + esc(L.round) : ''}${L.bomb ? ' · Bombe liegt' : ''}</small></div>${dots(1, true)}</div>`;
 }
-function statTable(t, T, side){
-  const ps = (T?.players || []).slice().sort((a,b) => b.k - a.k || a.d - b.d);
-  return `<div><h3><span class="${side === 'ct' ? 'ct' : 'tt'}">${esc(t.name)}</span><small class="note">${side === 'ct' ? 'CT' : 'T'}</small></h3>
-    <table><thead><tr><th>Spieler</th><th>K</th><th>D</th><th>A</th><th>+/−</th></tr></thead><tbody>${ps.map(p =>
-    `<tr class="${p.alive ? '' : 'dead'}"><td>${esc(p.name)}${p.alive && p.hp != null ? `<span class="hp" title="${esc(p.hp)} HP"><i style="width:${Math.max(0, Math.min(100, p.hp))}%"></i></span>` : ''}</td>
-      <td>${esc(p.k)}</td><td>${esc(p.d)}</td><td>${esc(p.a)}</td><td>${p.k - p.d > 0 ? '+' : ''}${esc(p.k - p.d)}</td></tr>`).join('')}</tbody></table></div>`;
-}
-async function rosterBox(m){
-  const box = $('live'); if (!box) return;
-  const rs = await Promise.all(m.teams.map(roster));
-  if (S.sel !== m.id || !$('rost')) return;
-  $('rost').innerHTML = m.teams.map((t, i) => `<div><h3>${esc(t.name)}</h3><table><thead><tr><th>Spieler</th><th>K</th><th>D</th><th>A</th></tr></thead><tbody>${
-    (rs[i].length ? rs[i] : ['–']).map(n => `<tr><td>${esc(n)}</td><td>–</td><td>–</td><td>–</td></tr>`).join('')}</tbody></table></div>`).join('');
-}
 function renderLive(){
   if (cfg.view === 'mini') renderMini();
   const box = $('live'), m = S.matches.find(x => x.id === S.sel);
   if (!box || !m) return;
   const L = S.live[m.id];
-  if (L?.teams?.some(Boolean)){
-    box.innerHTML = liveBar(m, L)
-      + (cfg.stats ? `<div class="stats">${m.teams.map((t, i) => statTable(t, L.teams[i], L.teams[i]?.side || (i ? 't' : 'ct'))).join('')}</div>` : '')
-      + (L.kills?.length ? `<div class="kf"><h3>Killfeed</h3><ol>${L.kills.slice(0, 6).map((e, i) => `<li class="${i === 0 ? 'new' : ''}"><span class="${e.side === 'ct' ? 'ct' : 'tt'}">${esc(e.killer)}</span>
-          <span class="w">${esc(e.w)}</span>${e.hs ? '<span class="hs">HS</span>' : ''}<span class="${e.side === 'ct' ? 'tt' : 'ct'}">${esc(e.victim)}</span></li>`).join('')}</ol></div>` : '')
-      + (S.mode === 'demo' ? `<div class="hint">Demo: fiktive Teams und Spieler, Ereignisse simuliert.</div>` : '');
-    return;
-  }
-  const why = S.liveDenied
-    ? 'Kills pro Spieler, lebende Spieler und Rundenzeit liefert PandaScore nur mit dem kostenpflichtigen Live-Abo. Dein Gratis-Plan zeigt Serien- und Kartenstand. Sobald der Token das Live-Recht hat, erscheint hier alles automatisch.'
-    : 'Verbinde mit dem Live-Kanal …';
-  box.innerHTML = `<div class="hint">${esc(why)}</div>` + (cfg.stats ? `<div class="stats" id="rost"></div>` : '');
-  if (cfg.stats) rosterBox(m);
+  if (!L?.teams?.some(Boolean)){ box.innerHTML = ''; return; }
+  box.innerHTML = liveBar(m, L)
+    + (L.kills?.length ? `<div class="kf"><h3>Killfeed</h3><ol>${L.kills.slice(0, 6).map((e, i) => `<li class="${i === 0 ? 'new' : ''}"><span class="${e.side === 'ct' ? 'ct' : 'tt'}">${esc(e.killer)}</span>
+        <span class="w">${esc(e.w)}</span>${e.hs ? '<span class="hs">HS</span>' : ''}<span class="${e.side === 'ct' ? 'tt' : 'ct'}">${esc(e.victim)}</span></li>`).join('')}</ol></div>` : '')
+    + (S.mode === 'demo' ? `<div class="hint">Demo: fiktive Teams und Spieler, Ereignisse simuliert.</div>` : '');
 }
 
 /* ---------- Kompakt ---------- */
 function renderMini(){
   if (!S.matches.length){ $('mini').innerHTML = `<div class="empty">Gerade läuft kein Match.</div>`; return; }
   $('mini').innerHTML = S.matches.map(m => {
-    const g = curMap(m), L = S.live[m.id], ai = L?.teams?.map(aliveN);
+    const g = curMap(m), r = mapScore(m), L = S.live[m.id], ai = L?.teams?.map(aliveN);
     return `<button class="mrow" data-id="${esc(m.id)}">
       <div class="ev"><span>${esc(m.event || m.league)} · ${esc(stageTxt(m))}</span><span>${g ? `<span class="live-pill">LIVE</span> K${esc(g.pos)}${g.map ? ' ' + esc(g.map) : ''}` : ''}</span></div>
       <div class="mline"><div class="tn">${badge(m.teams[0], 's')}<span>${esc(m.teams[0].name)}</span></div>
-        <div class="num">${esc(m.score[0])}${g?.r ? `<small> (${esc(g.r[0])})</small>` : ''} : ${g?.r ? `<small>(${esc(g.r[1])}) </small>` : ''}${esc(m.score[1])}</div>
+        <div class="num">${r ? `${esc(r[0])} : ${esc(r[1])}` : `${esc(m.score[0])} : ${esc(m.score[1])}`}</div>
         <div class="tn r"><span>${esc(m.teams[1].name)}</span>${badge(m.teams[1], 's')}</div></div>
+      <div class="minfo">${r ? `<span>Maps <b>${esc(m.score[0])} : ${esc(m.score[1])}</b></span>` : '<span>Maps</span>'}${stakeTag(m)}</div>
       ${L?.teams?.some(Boolean) ? `<div class="minfo"><span>Leben: <b>${ai[0] ?? '–'} gegen ${ai[1] ?? '–'}</b></span><span>Runde ${esc(L.round ?? '–')} · <b data-clock="${esc(m.id)}">${L.tl != null ? clockOf(L) : '–'}</b>${L.bomb ? ' · Bombe' : ''}</span></div>` : ''}
     </button>`;
   }).join('');
@@ -532,7 +566,7 @@ function renderUp(){
     const tbd = m.teams.every(t => t.name === 'TBD'), soon = new Date(m.begin) - Date.now() < 3600e3;
     html += `<div class="ui ${soon ? 'soon' : ''}"><div class="tm">${esc(hm(m.begin))}</div>
       <div><div class="vs">${tbd ? '<span>Teams noch offen</span>' : `<span>${badge(m.teams[0], 's')}${esc(m.teams[0].name)}</span><span class="note">gegen</span><span>${badge(m.teams[1], 's')}${esc(m.teams[1].name)}</span>`}</div>
-        <div class="meta">${esc(m.event || m.league)} · ${esc(stageTxt(m))} · Bo${esc(m.bo || '?')}</div></div>
+        <div class="meta">${esc(m.event || m.league)} · ${esc(stageTxt(m))} · Bo${esc(m.bo || '?')}</div>${stakeTag(m)}</div>
       <div class="cd">${esc(until(m.begin))}</div></div>`;
   });
   $('upcoming').innerHTML = html + '</div>';
@@ -620,7 +654,7 @@ async function openTree(tid){
   $('treeLayer').classList.add('open'); $('treeClose').focus();
   if (tid == null){ $('tree').innerHTML = `<div class="empty">Kein Turnier gefunden.</div>`; return; }
   S.treeTid = tid;
-  stageSelect(cur, tid);
+  await stageSelect(cur, tid);
   $('tree').innerHTML = `<p class="note">Lade …</p>`;
   let list;
   try { list = S.mode === 'demo' ? demo.bm : (await api(`/tournaments/${encodeURIComponent(tid)}/brackets?per_page=100`)).map(norm); }
@@ -631,7 +665,8 @@ async function openTree(tid){
   $('treeTitle').textContent = 'Turnierbaum · ' + (list[0].event || cur?.event || '') + (stName ? ' · ' + stName : '');
   const mine = new Set((cur?.teams || []).map(t => t.id).filter(x => x != null));
   const ids = new Set(list.map(m => m.id));
-  const legend = `<div class="legend"><span><i style="background:var(--live)"></i>läuft gerade</span>${mine.size ? `<span><i style="background:color-mix(in srgb,var(--ct) 40%,var(--panel))"></i>Teams deines Matches</span>` : ''}<span><b>fett</b> = Sieger</span></div>`;
+  S.treeStakes = stakesFor(list); S.treeStakes.forEach((v, k) => S.stakes.set(k, v));
+  const legend = `<div class="legend"><span><i style="background:var(--live)"></i>läuft gerade</span>${mine.size ? `<span><i style="background:color-mix(in srgb,var(--ct) 40%,var(--panel))"></i>Teams deines Matches</span>` : ''}<span><b>fett</b> = Sieger</span><span><span class="stake elim">rot</span> = Verlierer scheidet aus</span></div>` + hotHtml(list);
   if (list.some(m => m.prev.some(p => ids.has(p)))) $('tree').innerHTML = legend + bracketHtml(list, mine);
   else if (list.some(m => m.round)) $('tree').innerHTML = legend + swissHtml(list, mine);
   else $('tree').innerHTML = legend + `<div class="sect"><div class="cols"><div class="col">${list.sort((a,b) => new Date(a.begin) - new Date(b.begin)).map(m => bmCard(m, mine)).join('')}</div></div></div>`;
@@ -647,6 +682,17 @@ async function stageSelect(cur, tid){
   const st = S.stages.get(cur.sid);
   sel.innerHTML = st.map(t => `<option value="${esc(t.id)}" ${String(t.id) === String(tid) ? 'selected' : ''}>${esc(t.name)}</option>`).join('');
   sel.hidden = st.length < 2;
+}
+function hotHtml(list){
+  const hot = list.filter(m => m.status !== 'finished' && S.treeStakes.get(m.id)?.cls === 'elim')
+    .sort((a, b) => (b.status === 'running') - (a.status === 'running') || new Date(a.begin) - new Date(b.begin)).slice(0, 8);
+  if (!hot.length) return `<div class="sect hot"><h3>Wer gerade um die Elimination spielt</h3><p class="note">In dieser Phase steht gerade kein Spiel an, in dem jemand ausscheiden kann.</p></div>`;
+  return `<div class="sect hot"><h3>Wer gerade um die Elimination spielt</h3><div class="ul" style="max-width:720px">${hot.map(m => {
+    const tbd = m.teams.every(t => t.name === 'TBD'), st = S.treeStakes.get(m.id), live = m.status === 'running';
+    return `<div class="ui"><div class="tm">${live ? '<span class="live-pill">LIVE</span>' : m.begin ? esc(hm(m.begin)) : '–'}</div>
+      <div><div class="vs">${tbd ? '<span>Teams noch offen</span>' : `<span>${badge(m.teams[0], 's')}${esc(m.teams[0].name)}</span><span class="note">gegen</span><span>${badge(m.teams[1], 's')}${esc(m.teams[1].name)}</span>`}</div>
+        <div class="meta"><span class="stake ${st.cls}">${esc(st.txt)}</span>${!live && m.begin ? ' · ' + esc(dayLabel(m.begin)) : ''}${m.round ? ' · Runde ' + esc(m.round) : ''}</div></div>
+      <div class="cd">${live ? `Maps ${esc(m.score[0])} : ${esc(m.score[1])}` : m.begin ? esc(until(m.begin)) : ''}</div></div>`; }).join('')}</div></div>`;
 }
 function bracketHtml(list, mine){
   const by = new Map(list.map(m => [m.id, m])), memo = new Map();
@@ -684,16 +730,16 @@ function bmCard(m, mine){
   const me = m.teams.some(t => t.id != null && mine.has(t.id));
   return `<div class="bm ${m.status === 'running' ? 'on' : ''} ${me ? 'me' : ''}">${m.teams.map((t, i) =>
     `<div class="${w === i ? 'win' : w >= 0 ? 'lo' : ''}"><span>${esc(t.name)}</span><span class="num">${m.status === 'not_started' ? '' : esc(m.score[i])}</span></div>`).join('')}
-    <small>${m.status === 'running' ? '<span class="live-pill">LIVE</span>' : done ? 'beendet' : m.begin ? esc(fmtT(m.begin)) : 'Termin offen'}${m.bo ? ' · Bo' + esc(m.bo) : ''}</small></div>`;
+    <small>${m.status === 'running' ? '<span class="live-pill">LIVE</span>' : done ? 'beendet' : m.begin ? esc(fmtT(m.begin)) : 'Termin offen'}${m.bo ? ' · Bo' + esc(m.bo) : ''}${(st => st ? `<br><span class="stake ${st.cls}">${esc(st.txt)}</span>` : '')(S.treeStakes.get(m.id))}</small></div>`;
 }
 
 /* ---------- Ablauf ---------- */
 async function refresh(){
   S.err = '';
   if (!cfg.demo){
-    try { await loadLive(); S.mode = 'live'; }
+    try { await loadLive(); S.mode = 'live'; try { await loadStakes(); } catch {} }
     catch (e){ S.err = 'Live-Abruf fehlgeschlagen (' + e.message + '), zeige Demo'; S.mode = 'demo'; loadDemo(); }
-  } else { S.mode = 'demo'; loadDemo(); }
+  } else { S.mode = 'demo'; loadDemo(); S.stakes = stakesFor(demo.bm); }
   S.updated = new Date(); render();
 }
 function schedule(){
@@ -714,7 +760,6 @@ document.addEventListener('click', e => {
     if (card.classList.contains('mrow')){ cfg.view = 'full'; save(); }
     S.oKey = ''; render(); if (card.classList.contains('mrow')) window.scrollTo({top:0}); return; }
   const act = t.closest('[data-act]')?.dataset.act;
-  if (act === 'stats'){ cfg.stats = !cfg.stats; save(); renderBoard(); return; }
   if (act === 'stream'){ cfg.smode = cfg.smode === 'off' ? 'match' : 'off'; save(); renderBoard(); renderStreams(); if (cfg.smode !== 'off') $('streamBox').scrollIntoView({behavior:'smooth', block:'nearest'}); return; }
   if (act === 'tree'){ openTree(t.closest('[data-act]').dataset.tid || null); return; }
   const v = t.closest('[data-view]')?.dataset.view;
